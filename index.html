@@ -3154,6 +3154,12 @@
         const wrongIds = task.entries.filter(entry => wrong.has(entry.id))
           .flatMap(entry => entry.references.filter(ref => ref.libraryId === lib.libraryId).map(ref => ref.wordId));
         const record = createDailyRecord(lib, { ...part.task, date: task.date }, wrongIds, "normal");
+        // 分库记录也保留整场的听写序号，提交或刷新后导出仍能对应听写纸。
+        record.dictationNumbers = Object.fromEntries(task.taskWordIds.flatMap((id, index) =>
+          task.entries.find(entry => entry.id === id).references
+            .filter(ref => ref.libraryId === lib.libraryId)
+            .map(ref => [ref.wordId, index + 1])
+        ));
         // 同一场合并听写写进各词库的记录共用一个场次号和完成时间，撤销时据此一起撤。
         record.combinedSessionId = task.taskId;
         record.completedAt = completedAt;
@@ -3546,6 +3552,7 @@
         dayNumber: Number(task.dayNumber),
         date: task.date || todayDate(),
         taskWordIds: uniqueWordIds(task.taskWordIds),
+        dictationNumbers: Object.fromEntries(uniqueWordIds(task.taskWordIds).map((id, index) => [id, index + 1])),
         newWordIds: uniqueWordIds(task.newWordIds),
         pendingWrongWordIds: uniqueWordIds(task.pendingWrongWordIds),
         delayedReviewWordIds: uniqueWordIds(task.delayedReviewWordIds),
@@ -4440,19 +4447,19 @@
           ${summary.summaries.map(item => `<section class="card span-12"><h3>${escapeHtml(item.libraryName)} · Day ${item.dayNumber}</h3>
             <p>本库 ${item.total} 个，错误 ${item.wrong} 个；下一次 Day ${getNextDayNumber(data.libraries.find(lib => lib.libraryId === item.libraryId))}。</p>
             ${renderLatestResultWrongWords(data.libraries.find(lib => lib.libraryId === item.libraryId), item)}
-            <button class="secondary" data-combined-export="${escapeHtml(item.libraryId)}">导出本库本次错词</button>
           </section>`).join("")}
-          <section class="card span-12"><button id="newTaskAfterSummary">返回今日听写</button></section>
+          <section class="card span-12">
+            <div class="row">
+              <button class="secondary" id="exportCombinedWrongBtn">导出本次错词</button>
+              <button id="newTaskAfterSummary">返回今日听写</button>
+            </div>
+            <p class="small muted">各词库的错词合并成一份，按本场听写顺序排列，序号就是听写时的序号；跨库重复的英文只导出一次。</p>
+          </section>
           ${renderStudyPlanSection(getCurrentLibrary(), "summary")}
         </div>`;
+        // 多词库场次只提供合并导出：原来每个词库下各有一个"导出本库本次错词"，导出来是分开的几份文件
         document.getElementById("newTaskAfterSummary").onclick = () => { todaySummary = null; renderTodayView(); };
-        document.querySelectorAll("[data-combined-export]").forEach(button => {
-          button.onclick = () => {
-            const lib = data.libraries.find(item => item.libraryId === button.dataset.combinedExport);
-            const result = summary.summaries.find(item => item.libraryId === lib.libraryId);
-            exportWrongWordsXlsx(lib, lib.dailyRecords.find(record => record.recordId === result.recordId), "本次没有错词可导出。");
-          };
-        });
+        document.getElementById("exportCombinedWrongBtn").onclick = () => exportCombinedWrongWordsXlsx(summary);
         bindStudyPlanEvents("summary");
         return;
       }
@@ -6220,7 +6227,7 @@
       document.querySelectorAll("[data-export-record-wrong]").forEach(button => {
         button.onclick = () => {
           const record = lib.dailyRecords.find(item => item.recordId === button.dataset.exportRecordWrong);
-          exportWrongWordsXlsx(lib, record, "该记录没有错词可导出。");
+          exportRecordWrongWordsXlsx(lib, record, "该记录没有错词可导出。");
         };
       });
     }
@@ -6375,11 +6382,12 @@
     }
 
     function getWrongWordsForRecord(lib, record) {
+      const taskNumbers = new Map(uniqueWordIds(record?.taskWordIds || []).map((id, index) => [id, index + 1]));
       return Array.from(new Set(record?.wrongWordIds || [])).map(wordId => {
         const word = getWordById(lib, wordId);
         return {
           wordId,
-          originalNo: getWordOriginalNo(word, word?.index || 0),
+          dictationNo: record.dictationNumbers?.[wordId] || taskNumbers.get(wordId) || "",
           entryText: word?.word || wordId,
           meaning: word?.meaning || "",
           sourceLabel: getWordSourceLabelForRecord(record, wordId),
@@ -6387,12 +6395,95 @@
           dayNumber: record.dayNumber,
           date: getRecordDate(record)
         };
+      // 查不到听写序号的（理论上不会出现）排到最后，避免空字符串参与相减得到 NaN 打乱排序
+      }).sort((a, b) => (Number(a.dictationNo) || Infinity) - (Number(b.dictationNo) || Infinity));
+    }
+
+    // 从统计页导出某条记录的错词：如果它属于一场多词库合并听写，就把同场其他词库的记录一起合并导出，
+    // 和听写刚结束时"导出本次错词"得到的是同一份文件。
+    // 前提是同场每条记录都带 dictationNumbers（整场听写序号）；更早的旧记录只存了各库自己的词顺序，
+    // 已无法还原整场序号，硬合并会出现序号重复，所以旧记录仍按单库导出。
+    async function exportRecordWrongWordsXlsx(lib, record, emptyMessage) {
+      const group = getCombinedRecordGroup(lib, record);
+      if (group.length > 1 && group.every(item => item.record.dictationNumbers)) {
+        await exportWrongWordDetailsXlsx(getCombinedWrongWordsForRecordGroup(group),
+          "今日错词-多词库-" + getRecordDate(record) + ".xlsx", emptyMessage);
+        return;
+      }
+      await exportWrongWordsXlsx(lib, record, emptyMessage);
+    }
+
+    // 合并规则与 getCombinedWrongWordsForSummary 保持一致：同一个听写序号（=同一个听写词条，
+    // 跨库重复的英文在本场只念一次）只出一行，释义去重后用"；"拼接，来源不一致记"多重来源"，错次取最大。
+    function getCombinedWrongWordsForRecordGroup(group) {
+      // 按听写时的词库顺序（学习选择顺序，其次词库列表顺序）合并：跨库同一个词的英文写法
+      // 取排在前面的词库，和听写播放时显示的一致；也保证从哪个词库点"导出错词"结果都一样。
+      const order = [...(data.studyLibraryIds || []), ...data.libraries.map(item => item.libraryId)];
+      const rank = id => {
+        const position = order.indexOf(id);
+        return position < 0 ? Infinity : position;
+      };
+      const ordered = [...group].sort((a, b) => rank(a.lib.libraryId) - rank(b.lib.libraryId));
+      const byNo = new Map();
+      ordered.forEach(({ lib, record }) => {
+        getWrongWordsForRecord(lib, record).forEach(item => {
+          const merged = byNo.get(item.dictationNo);
+          if (!merged) {
+            byNo.set(item.dictationNo, { ...item, meanings: [item.meaning], sources: [item.sourceLabel] });
+            return;
+          }
+          merged.meanings.push(item.meaning);
+          merged.sources.push(item.sourceLabel);
+          merged.wrongCount = Math.max(merged.wrongCount, item.wrongCount);
+        });
       });
+      return Array.from(byNo.values())
+        .sort((a, b) => (Number(a.dictationNo) || Infinity) - (Number(b.dictationNo) || Infinity))
+        .map(item => {
+          const sources = uniqueWordIds(item.sources);
+          return {
+            dictationNo: item.dictationNo,
+            entryText: item.entryText,
+            meaning: uniqueWordIds(item.meanings.map(text => String(text || "").trim())).join("；"),
+            sourceLabel: sources.length > 1 ? "多重来源" : sources[0],
+            wrongCount: item.wrongCount
+          };
+        });
     }
 
     async function exportWrongWordsXlsx(lib, record, emptyMessage = "该记录没有错词可导出。") {
-      ensureOriginalNos(lib);
       const details = getWrongWordsForRecord(lib, record);
+      await exportWrongWordDetailsXlsx(details, "今日错词-Day" + record?.dayNumber + "-" + getRecordDate(record) + ".xlsx", emptyMessage);
+    }
+
+    function getCombinedWrongWordsForSummary(summary) {
+      const byLibrary = new Map(summary.summaries.map(result => {
+        const lib = data.libraries.find(item => item.libraryId === result.libraryId);
+        const record = lib?.dailyRecords.find(item => item.recordId === result.recordId);
+        return [result.libraryId, new Map(lib ? getWrongWordsForRecord(lib, record).map(item => [item.wordId, item]) : [])];
+      }));
+      const entries = new Map(summary.task.entries.map(entry => [entry.id, entry]));
+      return summary.task.taskWordIds.flatMap((id, index) => {
+        const entry = entries.get(id);
+        const details = entry.references.map(ref => byLibrary.get(ref.libraryId)?.get(ref.wordId)).filter(Boolean);
+        if (!details.length) return [];
+        const sourceLabels = uniqueWordIds(details.map(item => item.sourceLabel));
+        return [{
+          dictationNo: index + 1,
+          entryText: entry.word,
+          meaning: uniqueWordIds(details.map(item => String(item.meaning || "").trim())).join("；"),
+          sourceLabel: sourceLabels.length > 1 ? "多重来源" : sourceLabels[0],
+          wrongCount: Math.max(...details.map(item => item.wrongCount))
+        }];
+      });
+    }
+
+    async function exportCombinedWrongWordsXlsx(summary) {
+      await exportWrongWordDetailsXlsx(getCombinedWrongWordsForSummary(summary),
+        "今日错词-多词库-" + getRecordDate(summary.task) + ".xlsx", "本次没有错词可导出。");
+    }
+
+    async function exportWrongWordDetailsXlsx(details, filename, emptyMessage) {
       if (!details.length) {
         alert(emptyMessage);
         return;
@@ -6415,13 +6506,13 @@
         margins: { left: 0.75, right: 0.75, top: 1, bottom: 1, header: 0.5, footer: 0.5 }
       };
       sheet.getRow(1).height = 26;
-      ["原序号", "中文释义", "英文", "来源", "错次"].forEach((value, index) => {
+      ["听写序号", "中文释义", "英文", "来源", "错次"].forEach((value, index) => {
         sheet.getCell(1, index + 1).value = value;
       });
       details.forEach((item, index) => {
         const row = sheet.getRow(index + 2);
         row.height = 30;
-        [item.originalNo, item.meaning, item.entryText, item.sourceLabel, item.wrongCount].forEach((value, colIndex) => {
+        [item.dictationNo, item.meaning, item.entryText, item.sourceLabel, item.wrongCount].forEach((value, colIndex) => {
           sheet.getCell(index + 2, colIndex + 1).value = value;
         });
       });
@@ -6439,7 +6530,7 @@
           cell.border = excelThinBorder();
         }
       }
-      await downloadWorkbook(workbook, "今日错词-Day" + record.dayNumber + "-" + getRecordDate(record) + ".xlsx");
+      await downloadWorkbook(workbook, filename);
     }
 
     function getDictationDataRowHeight(rowsPerColumn) {
