@@ -22,6 +22,7 @@ function app() {
     renderMarkWrongPanel, renderPlayerPanel, renderAnswerRevealHtml, exportDictationPaperXlsx, startDictation,
     getWrongWordsForRecord, getCombinedWrongWordsForSummary, exportWrongWordsXlsx, exportCombinedWrongWordsXlsx,
     createDailyRecord, renderCombinedTodayView, exportRecordWrongWordsXlsx,
+    updateWordStatsFromRecord, recalculateLibraryState, migrateWrongReviewRule,
     setSummary: value => { todaySummary = value; },
     stubStudyPlan: () => { renderStudyPlanSection = () => ''; bindStudyPlanEvents = () => {}; },
     stubExcel: (excel, download) => { requireExcelJs = () => excel; downloadWorkbook = download; },
@@ -43,7 +44,7 @@ function app() {
         reviewDelayDays: 15, correctTimesToExitWrongPool: 1, autoFillReviewWords: true, ...settings },
       words: texts.map((text, i) => api.makeWord(text, id + '释义' + i, i)),
       dailyRecords: day > 1 ? [{ dayNumber: day - 1, taskWordIds: [], wrongWordIds: [] }] : [],
-      currentDraftTask: null, reviewRuleVersion: 'wrong-only-review-v1', wrongClassificationVersion: 'review-failure-stubborn-v2'
+      currentDraftTask: null, reviewRuleVersion: 'wrong-only-review-v2', wrongClassificationVersion: 'review-failure-stubborn-v2'
     };
   }
   function setup(libs) {
@@ -740,4 +741,82 @@ test('wrong book can merge the selected libraries; actions write back to the rig
   api.getData().studyLibraryIds = ['A'];
   view = api.getWrongBookLibraries();
   assert.equal(view.merged, false);
+});
+
+// ── 补充复查只是练习：不能顶掉正式 15 天复查，答错也不算到期复查失败 ─────────────────────
+function reviewHistory({ withSupplementList = true, supplementWrong = false, dueReviewWrong = false } = {}) {
+  const rec = (dayNumber, fields) => ({ recordId: 'r' + dayNumber, dayNumber, date: '2026-01-' + String(dayNumber).padStart(2, '0'),
+    newWordIds: [], pendingWrongWordIds: [], delayedReviewWordIds: [], supplementReviewWordIds: [], wrongWordIds: [], ...fields });
+  const day9 = rec(9, { taskWordIds: ['w'], delayedReviewWordIds: ['w'], supplementReviewWordIds: ['w'], wrongWordIds: supplementWrong ? ['w'] : [] });
+  // 云端不同步补充名单：从云端恢复的记录里，补充词只出现在复查名单里
+  if (!withSupplementList) delete day9.supplementReviewWordIds;
+  return [
+    rec(1, { taskWordIds: ['w'], newWordIds: ['w'], wrongWordIds: ['w'] }),   // 新词写错 → 进错词池
+    rec(2, { taskWordIds: ['w'], pendingWrongWordIds: ['w'] }),             // 答对出池 → 正式复查 Day 17
+    day9,                                                                    // 出池 7 天后被补充练习
+    rec(17, { taskWordIds: ['w'], delayedReviewWordIds: ['w'], wrongWordIds: dueReviewWrong ? ['w'] : [] })
+  ];
+}
+
+test('supplement practice keeps the formal 15-Day review, also for cloud-restored records without a supplement list', () => {
+  for (const withSupplementList of [true, false]) {
+    const { api, library, setup } = app();
+    const [lib] = setup([library('A', ['w'])]);
+    lib.words[0].id = 'w';
+    lib.dailyRecords = reviewHistory({ withSupplementList }).slice(0, 3);
+    api.recalculateLibraryState(lib, { preserveDraft: true, silent: true });
+    const word = lib.words[0];
+    assert.equal(word.isPendingWrong, false);
+    assert.equal(word.wrongReviewDueDay, 17, 'correct supplement answer must not cancel the formal review');
+    assert.equal(word.delayedReviewCompleted, false);
+    assert.equal(api.getDueDelayedReviewWords(17, lib).length, 1, 'word is still due for its formal review on Day 17');
+
+    lib.dailyRecords = reviewHistory({ withSupplementList });
+    api.recalculateLibraryState(lib, { preserveDraft: true, silent: true });
+    assert.equal(lib.words[0].wrongReviewDueDay, null, 'passing the real Day-17 review completes it');
+    assert.equal(lib.words[0].delayedReviewCompleted, true);
+  }
+});
+
+test('a wrong supplement answer returns to the wrong pool without the stubborn flag; a wrong formal review is still stubborn', () => {
+  const { api, library, setup } = app();
+  const [lib] = setup([library('A', ['w'])]);
+  lib.words[0].id = 'w';
+  lib.dailyRecords = reviewHistory({ supplementWrong: true }).slice(0, 3);
+  api.recalculateLibraryState(lib, { preserveDraft: true, silent: true });
+  assert.equal(lib.words[0].isPendingWrong, true);
+  assert.equal(lib.words[0].isStubborn, false);
+
+  lib.dailyRecords = reviewHistory({ dueReviewWrong: true });
+  api.recalculateLibraryState(lib, { preserveDraft: true, silent: true });
+  assert.equal(lib.words[0].isPendingWrong, true);
+  assert.equal(lib.words[0].isStubborn, true, 'failing the real due review still marks stubborn');
+});
+
+test('a word that just left the wrong pool waits the 7-Day cooldown before supplement practice', () => {
+  const { api, library, setup } = app();
+  const [lib] = setup([library('A', ['w'])]);
+  lib.words[0].id = 'w';
+  lib.dailyRecords = reviewHistory().slice(0, 2); // 出池于 Day 2
+  api.recalculateLibraryState(lib, { preserveDraft: true, silent: true });
+  for (let day = 3; day <= 8; day += 1) {
+    assert.equal(api.getSupplementReviewWords(day, lib).length, 0, 'not eligible on Day ' + day);
+  }
+  assert.equal(api.getSupplementReviewWords(9, lib).length, 1, 'eligible after 7 days');
+});
+
+test('libraries saved under the old review rule are recomputed once so cancelled formal reviews come back', () => {
+  const { api, library, setup } = app();
+  const [lib] = setup([library('A', ['w'])]);
+  lib.words[0].id = 'w';
+  lib.dailyRecords = reviewHistory().slice(0, 3);
+  // 旧规则下 Day 9 的补充练习把正式复查顶掉了
+  Object.assign(lib.words[0], { firstLearnDay: 1, wrongCount: 1, isPendingWrong: false, lastExitedWrongPoolDay: 2,
+    wrongReviewDueDay: null, delayedReviewDay: null, delayedReviewCompleted: true, wrongReviewCompletedCount: 1 });
+  lib.reviewRuleVersion = 'wrong-only-review-v1';
+  api.migrateWrongReviewRule(lib);
+  assert.equal(lib.reviewRuleVersion, 'wrong-only-review-v2');
+  assert.equal(lib.words[0].wrongReviewDueDay, 17);
+  api.migrateWrongReviewRule(lib); // 只迁移一次，之后不再重算
+  assert.equal(lib.words[0].wrongReviewDueDay, 17);
 });

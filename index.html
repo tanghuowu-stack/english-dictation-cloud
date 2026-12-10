@@ -2483,11 +2483,11 @@
     }
 
     function migrateWrongReviewRule(lib, options = {}) {
-      const needsWrongReviewMigration = lib.reviewRuleVersion !== "wrong-only-review-v1";
+      const needsWrongReviewMigration = lib.reviewRuleVersion !== "wrong-only-review-v2";
       if (needsWrongReviewMigration && lib.dailyRecords.length) {
         recalculateLibraryState(lib, { preserveDraft: options.preserveDraft !== false, silent: true });
       }
-      lib.reviewRuleVersion = "wrong-only-review-v1";
+      lib.reviewRuleVersion = "wrong-only-review-v2";
       if (lib.wrongClassificationVersion !== "review-failure-stubborn-v2") {
         recalculateWrongClassificationsFromHistory(lib);
         lib.wrongClassificationVersion = "review-failure-stubborn-v2";
@@ -2793,11 +2793,15 @@
       return lib.words
         .filter(word => {
           const lastReviewDay = getLastReviewPracticeDay(lib, word.id);
+          // 刚移出错词池的词没有任何复查记录，以前会被当成"冷却期已过"，出池第二天就被拿来补充练习。
+          // 出池后同样要等满冷却天数，正式复查之前留出间隔。
+          const exitedDay = Number(word.lastExitedWrongPoolDay || 0);
           return word.firstLearnDay != null
             && Number(word.wrongCount || 0) > 0
             && !word.isPendingWrong
             && !excluded.has(word.id)
-            && (!lastReviewDay || Number(dayNumber) - lastReviewDay >= SUPPLEMENT_REVIEW_COOLDOWN_DAYS);
+            && (!lastReviewDay || Number(dayNumber) - lastReviewDay >= SUPPLEMENT_REVIEW_COOLDOWN_DAYS)
+            && (!exitedDay || Number(dayNumber) - exitedDay >= SUPPLEMENT_REVIEW_COOLDOWN_DAYS);
         })
         .sort((a, b) => {
           const aLastReviewDay = getLastReviewPracticeDay(lib, a.id);
@@ -3622,16 +3626,27 @@
         if (word) word.delayedReviewPostponed = true;
       });
 
+      const supplementSet = new Set(record.supplementReviewWordIds || []);
       (record.taskWordIds || []).forEach(id => {
         const word = getWordById(lib, id);
         if (!word) return;
         const wasWrong = wrongSet.has(id);
-        const scheduledReviewBeforeRecord = getWrongReviewDueDay(word) != null;
+        const dueDayBeforeRecord = getWrongReviewDueDay(word);
+        const scheduledReviewBeforeRecord = dueDayBeforeRecord != null;
         const inferredManualReview = !delayedSet.has(id)
           && recordedPendingSet.has(id)
           && !pendingBefore.has(id)
           && scheduledReviewBeforeRecord;
-        const isReviewAttempt = delayedSet.has(id) || inferredManualReview;
+        // 补充复查只是"到期复查不够时拿历史错词凑数练习"，不是正式的 15 天复查：
+        // 答对不能顶掉还没到期的正式复查，答错也不算"到期复查写错"（不标顽固）。
+        // 除了记录里的 supplementReviewWordIds，还按"当天是否真的到期"判断——云端不同步补充名单，
+        // 从云端恢复的记录重算时也要得到同样结果。错词池里的词（含手动加入的）不受影响。
+        const formallyDue = scheduledReviewBeforeRecord && dueDayBeforeRecord <= Number(record.dayNumber);
+        const isSupplementPractice = delayedSet.has(id)
+          && !pendingBefore.has(id)
+          && !recordedPendingSet.has(id)
+          && (supplementSet.has(id) || !formallyDue);
+        const isReviewAttempt = (delayedSet.has(id) && !isSupplementPractice) || inferredManualReview;
         if (wasWrong) {
           if (isReviewAttempt) word.hasWrongReviewFailure = true;
           word.wrongCount = Number(word.wrongCount || 0) + 1;

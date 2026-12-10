@@ -486,7 +486,7 @@ export async function downloadCloudDataForLocalStorage(appVersion = "1.0.0", pre
       words,
       dailyRecords,
       currentDraftTask: null,
-      reviewRuleVersion: "wrong-only-review-v1"
+      reviewRuleVersion: "wrong-only-review-v2"
     };
   });
 
