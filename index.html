@@ -4465,7 +4465,7 @@
           </section>`).join("")}
           <section class="card span-12">
             <div class="row">
-              <button class="secondary" id="exportCombinedWrongBtn">导出本次错词</button>
+              <button class="secondary" id="exportCombinedWrongBtn">导出本次错词（JPG）</button>
               <button id="newTaskAfterSummary">返回今日听写</button>
             </div>
             <p class="small muted">各词库的错词合并成一份，按本场听写顺序排列，序号就是听写时的序号；跨库重复的英文只导出一次。</p>
@@ -4474,7 +4474,7 @@
         </div>`;
         // 多词库场次只提供合并导出：原来每个词库下各有一个"导出本库本次错词"，导出来是分开的几份文件
         document.getElementById("newTaskAfterSummary").onclick = () => { todaySummary = null; renderTodayView(); };
-        document.getElementById("exportCombinedWrongBtn").onclick = () => exportCombinedWrongWordsXlsx(summary);
+        document.getElementById("exportCombinedWrongBtn").onclick = () => exportCombinedWrongWordsJpg(summary);
         bindStudyPlanEvents("summary");
         return;
       }
@@ -4567,7 +4567,7 @@
         if (exportSummaryWrongButton) {
           exportSummaryWrongButton.onclick = () => {
             const record = lib.dailyRecords.find(item => item.recordId === todaySummary.recordId);
-            exportWrongWordsXlsx(lib, record, "本次没有错词可导出。");
+            return exportWrongWordsJpg(lib, record, "本次没有错词可导出。");
           };
         }
         return;
@@ -5254,7 +5254,7 @@
               <div><span class="strong">本日改对并移出错词池：</span>${wordList(summary.movedOut)}</div>
               <div><span class="strong">下一次预计学习 Day：</span>${getNextDayNumber(lib)}</div>
               ${renderLatestResultWrongWords(lib, summary)}
-              <button class="secondary" id="exportSummaryWrongBtn">导出今日错词</button>
+              <button class="secondary" id="exportSummaryWrongBtn">导出今日错词（JPG）</button>
               <button id="newTaskAfterSummary">返回今日听写</button>
             </div>
           </section>
@@ -6216,7 +6216,7 @@
                     <td data-label="新词">${counts.new}</td>
                     <td data-label="错词复习">${counts.wrong}</td>
                     <td data-label="到期复查">${counts.review}</td>
-                    <td data-label=""><button class="secondary" data-export-record-wrong="${escapeHtml(record.recordId)}">导出错词</button></td>
+                    <td data-label=""><button class="secondary" data-export-record-wrong="${escapeHtml(record.recordId)}">导出错词（JPG）</button></td>
                   </tr>
                 `;
               }).join("")}
@@ -6242,7 +6242,7 @@
       document.querySelectorAll("[data-export-record-wrong]").forEach(button => {
         button.onclick = () => {
           const record = lib.dailyRecords.find(item => item.recordId === button.dataset.exportRecordWrong);
-          exportRecordWrongWordsXlsx(lib, record, "该记录没有错词可导出。");
+          return exportRecordWrongWordsJpg(lib, record, "该记录没有错词可导出。");
         };
       });
     }
@@ -6418,14 +6418,13 @@
     // 和听写刚结束时"导出本次错词"得到的是同一份文件。
     // 前提是同场每条记录都带 dictationNumbers（整场听写序号）；更早的旧记录只存了各库自己的词顺序，
     // 已无法还原整场序号，硬合并会出现序号重复，所以旧记录仍按单库导出。
-    async function exportRecordWrongWordsXlsx(lib, record, emptyMessage) {
+    function exportRecordWrongWordsJpg(lib, record, emptyMessage) {
       const group = getCombinedRecordGroup(lib, record);
       if (group.length > 1 && group.every(item => item.record.dictationNumbers)) {
-        await exportWrongWordDetailsXlsx(getCombinedWrongWordsForRecordGroup(group),
-          "今日错词-多词库-" + getRecordDate(record) + ".xlsx", emptyMessage);
-        return;
+        return exportWrongWordDetailsJpg(getCombinedWrongWordsForRecordGroup(group),
+          "今日错词-多词库-" + getRecordDate(record) + ".jpg", emptyMessage);
       }
-      await exportWrongWordsXlsx(lib, record, emptyMessage);
+      return exportWrongWordsJpg(lib, record, emptyMessage);
     }
 
     // 合并规则与 getCombinedWrongWordsForSummary 保持一致：同一个听写序号（=同一个听写词条，
@@ -6466,9 +6465,9 @@
         });
     }
 
-    async function exportWrongWordsXlsx(lib, record, emptyMessage = "该记录没有错词可导出。") {
+    function exportWrongWordsJpg(lib, record, emptyMessage = "该记录没有错词可导出。") {
       const details = getWrongWordsForRecord(lib, record);
-      await exportWrongWordDetailsXlsx(details, "今日错词-Day" + record?.dayNumber + "-" + getRecordDate(record) + ".xlsx", emptyMessage);
+      return exportWrongWordDetailsJpg(details, "今日错词-Day" + record?.dayNumber + "-" + getRecordDate(record) + ".jpg", emptyMessage);
     }
 
     function getCombinedWrongWordsForSummary(summary) {
@@ -6493,59 +6492,128 @@
       });
     }
 
-    async function exportCombinedWrongWordsXlsx(summary) {
-      await exportWrongWordDetailsXlsx(getCombinedWrongWordsForSummary(summary),
-        "今日错词-多词库-" + getRecordDate(summary.task) + ".xlsx", "本次没有错词可导出。");
+    function exportCombinedWrongWordsJpg(summary) {
+      return exportWrongWordDetailsJpg(getCombinedWrongWordsForSummary(summary),
+        "今日错词-多词库-" + getRecordDate(summary.task) + ".jpg", "本次没有错词可导出。");
     }
 
-    async function exportWrongWordDetailsXlsx(details, filename, emptyMessage) {
+    function wrapWrongSheetText(ctx, value, width) {
+      const text = String(value ?? "").trim().replace(/\s+/g, " ");
+      if (ctx.measureText(text).width <= width) return [text];
+      const lines = [];
+      let line = "";
+      // 英文短语尽量整词换行，过长的单词和中文按字符换行。
+      for (const token of text.match(/[a-zA-Z'-]+|./gu) || []) {
+        const parts = ctx.measureText(token).width > width ? Array.from(token) : [token];
+        for (const part of parts) {
+          if (line && ctx.measureText(line + part).width > width) {
+            lines.push(line.trimEnd());
+            line = "";
+          }
+          line += line ? part : part.trimStart();
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawWrongSheet(canvas, details, scale = 1) {
+      // 样图坐标按 192 dpi 计，表头高 104，普通行高 128，边线以各列分界为中心。
+      const edges = [32, 268, 1220, 1844, 2360, 2632];
+      const headers = ["听写序", "中文释义", "英文", "来源", "错次"];
+      const font = '64px "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif';
+      const blue = "#4f81bd";
+      const grid = "#b9cde5";
+      const ctx = canvas.getContext("2d");
+      ctx.font = font;
+      const rows = details.map(item => {
+        const values = [item.dictationNo, item.meaning, item.entryText, item.sourceLabel, item.wrongCount];
+        const cells = values.map((value, i) => wrapWrongSheetText(ctx, value, edges[i + 1] - edges[i] - 36));
+        const lines = Math.max(...cells.map(cell => cell.length));
+        return { cells, height: 128 + (lines - 1) * 80 };
+      });
+      const bottom = rows.reduce((y, row) => y + row.height, 136);
+      const height = bottom + 32;
+      canvas.width = Math.round(2664 * scale);
+      canvas.height = Math.round(height * scale);
+      ctx.scale(scale, scale);
+      ctx.font = font;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, 2664, height);
+      ctx.fillStyle = blue;
+      ctx.fillRect(30, 30, 2604, bottom - 28);
+      const sample = ctx.measureText("中文");
+      const chineseBaseline = (sample.actualBoundingBoxAscent - sample.actualBoundingBoxDescent) / 2 + 3;
+      function drawCell(lines, col, center, header = false) {
+        const x = (edges[col] + edges[col + 1]) / 2;
+        const offset = header || col === 1 || col === 3 ? chineseBaseline : 22;
+        lines.forEach((line, i) => {
+          ctx.fillText(line, x, center + offset + (i - (lines.length - 1) / 2) * 80, edges[col + 1] - edges[col] - 16);
+        });
+      }
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold " + font;
+      headers.forEach((label, i) => drawCell([label], i, 83, true));
+      ctx.font = font;
+      let y = 136;
+      rows.forEach(({ cells, height }, index) => {
+        ctx.fillStyle = index % 2 ? "#ecf1f9" : "#fff";
+        ctx.fillRect(34, y + 2, 2596, height - 4);
+        ctx.fillStyle = "#000";
+        cells.forEach((lines, i) => drawCell(lines, i, y + height / 2));
+        y += height;
+        if (y < bottom) {
+          ctx.fillStyle = grid;
+          ctx.fillRect(34, y - 2, 2596, 4);
+        }
+      });
+      ctx.fillStyle = grid;
+      edges.slice(1, -1).forEach(x => ctx.fillRect(x - 2, 30, 4, bottom - 28));
+    }
+
+    async function makeWrongSheetJpg(details) {
+      // 部分移动浏览器限制画布面积，长表编码失败时等比重试，保留所有行。
+      for (const scale of [1, 0.75, 0.5]) {
+        const canvas = document.createElement("canvas");
+        try {
+          drawWrongSheet(canvas, details, scale);
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.97));
+          if (blob?.type !== "image/jpeg") continue;
+          // 保持与样图相同的打印尺寸。只更新带 JFIF 头的 JPEG 的密度字段。
+          const header = new Uint8Array(await blob.slice(0, 18).arrayBuffer());
+          if (header.length === 18 && header[3] === 0xe0 && String.fromCharCode(...header.slice(6, 11)) === "JFIF\0") {
+            const dpi = Math.round(192 * scale);
+            header.set([1, 0, dpi, 0, dpi], 13);
+            return new Blob([header, blob.slice(18)], { type: "image/jpeg" });
+          }
+          return blob;
+        } finally {
+          canvas.width = canvas.height = 0;
+        }
+      }
+      throw new Error("无法生成错词图片");
+    }
+
+    async function exportWrongWordDetailsJpg(details, filename, emptyMessage) {
       if (!details.length) {
         alert(emptyMessage);
         return;
       }
-      const ExcelJS = requireExcelJs();
-      if (!ExcelJS) return;
-      const workbook = new ExcelJS.Workbook();
-      workbook.creator = "家庭英语单词听写";
-      workbook.created = new Date();
-      const sheet = workbook.addWorksheet(safeSheetName("今日错词"));
-      sheet.columns = [
-        { width: 11.4 },
-        { width: 23.6 },
-        { width: 27.2 },
-        { width: 13.5 },
-        { width: 11.5 }
-      ];
-      sheet.pageSetup = {
-        orientation: "portrait",
-        margins: { left: 0.75, right: 0.75, top: 1, bottom: 1, header: 0.5, footer: 0.5 }
-      };
-      sheet.getRow(1).height = 26;
-      ["听写序号", "中文释义", "英文", "来源", "错次"].forEach((value, index) => {
-        sheet.getCell(1, index + 1).value = value;
-      });
-      details.forEach((item, index) => {
-        const row = sheet.getRow(index + 2);
-        row.height = 30;
-        [item.dictationNo, item.meaning, item.entryText, item.sourceLabel, item.wrongCount].forEach((value, colIndex) => {
-          sheet.getCell(index + 2, colIndex + 1).value = value;
-        });
-      });
-      for (let rowIndex = 1; rowIndex <= details.length + 1; rowIndex += 1) {
-        const row = sheet.getRow(rowIndex);
-        row.eachCell({ includeEmpty: true }, cell => {
-          cell.font = { name: "SimSun", size: 16, bold: true };
-          cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-          cell.border = excelThinBorder();
-        });
-        for (let col = 1; col <= 5; col += 1) {
-          const cell = sheet.getCell(rowIndex, col);
-          cell.font = { name: "SimSun", size: 16, bold: true };
-          cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
-          cell.border = excelThinBorder();
-        }
+      try {
+        const blob = await makeWrongSheetJpg(details);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename.replace(/[\\/:*?"<>|]/g, "_");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      } catch (error) {
+        console.error(error);
+        alert("错词图片导出失败，请重试或换用电脑浏览器。");
       }
-      await downloadWorkbook(workbook, filename);
     }
 
     function getDictationDataRowHeight(rowsPerColumn) {

@@ -20,8 +20,8 @@ function app() {
     getTaskCategoryCounts, saveCombinedResult, saveData, loadData, getNextDayNumber,
     getSupplementReviewWords, getDueDelayedReviewWords, renderStudyPlanSection,
     renderMarkWrongPanel, renderPlayerPanel, renderAnswerRevealHtml, exportDictationPaperXlsx, startDictation,
-    getWrongWordsForRecord, getCombinedWrongWordsForSummary, exportWrongWordsXlsx, exportCombinedWrongWordsXlsx,
-    createDailyRecord, renderCombinedTodayView, exportRecordWrongWordsXlsx,
+    getWrongWordsForRecord, getCombinedWrongWordsForSummary, exportWrongWordsJpg, exportCombinedWrongWordsJpg,
+    createDailyRecord, renderCombinedTodayView, exportRecordWrongWordsJpg, exportWrongWordDetailsJpg,
     updateWordStatsFromRecord, recalculateLibraryState, migrateWrongReviewRule,
     setSummary: value => { todaySummary = value; },
     stubStudyPlan: () => { renderStudyPlanSection = () => ''; bindStudyPlanEvents = () => {}; },
@@ -350,6 +350,54 @@ test('single-library mark panel and paper keep original numbers without library 
   assert.equal(sheets[0].cells.get('4,2').value, 'A释义0');
 });
 
+function captureWrongImages(env) {
+  const images = [];
+  env.Blob = Blob;
+  env.URL = { createObjectURL(blob) { images.at(-1).blob = blob; return 'blob:test'; } };
+  env.document.body = { appendChild() {} };
+  env.document.createElement = tag => {
+    if (tag === 'a') return { click() { images.at(-1).name = this.download; }, remove() {} };
+    assert.equal(tag, 'canvas');
+    const text = [];
+    const ctx = {
+      scale() {}, fillRect() {},
+      measureText(value) {
+        return { width: [...value].reduce((n, c) => n + (c.charCodeAt(0) > 127 ? 64 : 32), 0),
+          actualBoundingBoxAscent: 52, actualBoundingBoxDescent: 8 };
+      },
+      fillText(value, x, y) { text.push({ value, x, y, font: this.font }); }
+    };
+    return {
+      getContext: () => ctx,
+      toBlob(done, type) {
+        images.push({ width: this.width, height: this.height, text, values: text.map(item => item.value) });
+        done(new Blob([Buffer.from('ffd8ffe000104a46494600010101006000600000', 'hex')], { type }));
+      }
+    };
+  };
+  return images;
+}
+
+test('wrong sheet matches seven-row sample dimensions, typography, spacing and JPEG density', async () => {
+  const { api, env } = app();
+  const images = captureWrongImages(env);
+  const row = { dictationNo: 11, meaning: '财务的；金融的；经济方面的', entryText: 'travelling', sourceLabel: '到期错词复查', wrongCount: 4 };
+  await api.exportWrongWordDetailsJpg(Array(7).fill(row), 'sample.jpg');
+  const [image] = images;
+  assert.equal(image.blob.type, 'image/jpeg');
+  assert.deepEqual([...new Uint8Array(await image.blob.slice(13, 18).arrayBuffer())], [1, 0, 192, 0, 192]);
+  assert.deepEqual([image.width, image.height], [2664, 1064]);
+  assert.deepEqual(image.values.slice(0, 5), ['听写序', '中文释义', '英文', '来源', '错次']);
+  assert.equal(image.text.length, 40);
+  assert.ok(image.text.every(item => item.font.includes('64px')));
+  assert.equal(image.text[10].y - image.text[5].y, 128);
+  assert.deepEqual(image.text.slice(5, 10).map(item => item.x), [150, 744, 1532, 2102, 2496]);
+  const meaning = row.meaning.repeat(3);
+  await api.exportWrongWordDetailsJpg([{ ...row, meaning }, row], 'long.jpg');
+  assert.equal(images[1].text.filter(item => item.x === 744).slice(1, -1).map(item => item.value).join(''), meaning);
+  assert.equal(images[1].height, 168 + 2 * 128 + 2 * 80);
+});
+
 test('combined wrong export merges libraries once in shuffled dictation order and retains numbers after reload', async () => {
   const { api, env, library, setup } = app();
   const libs = setup([library('A', ['shared', 'a']), library('B', ['SHARED', 'b'])]);
@@ -371,23 +419,21 @@ test('combined wrong export merges libraries once in shuffled dictation order an
   assert.equal(details[1].meaning, 'A释义0；B释义0');
   assert.equal(details[1].wrongCount, 3);
 
-  const { ExcelJS, sheets } = fakeExcel();
-  const filenames = [];
-  api.stubExcel(ExcelJS, async (_, name) => { filenames.push(name); });
-  await api.exportCombinedWrongWordsXlsx(summary);
-  assert.equal(sheets.length, 1);
-  const cells = sheets[0].cells;
-  assert.equal(cells.get('1,1').value, '听写序号');
-  assert.deepEqual([2, 3].map(row => cells.get(row + ',1').value), [2, 3]);
-  assert.deepEqual([2, 3].map(row => cells.get(row + ',3').value), ['b', 'shared']);
-  assert.equal(cells.has('4,1'), false, 'shared English must not be exported twice');
-  assert.equal(filenames[0], '今日错词-多词库-' + task.date + '.xlsx');
+  const images = captureWrongImages(env);
+  await api.exportCombinedWrongWordsJpg(summary);
+  assert.equal(images.length, 1);
+  const { values, name } = images[0];
+  assert.deepEqual([values[5], values[10]], ['2', '3']);
+  assert.deepEqual([values[7], values[12]], ['b', 'shared']);
+  assert.equal(values[11], 'A释义0；B释义0');
+  assert.equal(values.length, 15, 'shared English must not be exported twice');
+  assert.equal(name, '今日错词-多词库-' + task.date + '.jpg');
 
   for (const lib of api.getData().libraries) {
-    await api.exportWrongWordsXlsx(lib, lib.dailyRecords.at(-1));
+    await api.exportWrongWordsJpg(lib, lib.dailyRecords.at(-1));
   }
-  assert.equal(sheets[1].cells.get('2,1').value, 3, 'per-library export keeps whole-session numbering');
-  assert.deepEqual([2, 3].map(row => sheets[2].cells.get(row + ',1').value), [2, 3]);
+  assert.equal(images[1].values[5], '3', 'per-library export keeps whole-session numbering');
+  assert.deepEqual([images[2].values[5], images[2].values[10]], ['2', '3']);
 
   const elements = new Map(['app', 'newTaskAfterSummary', 'exportCombinedWrongBtn'].map(id => [id, {}]));
   env.document.getElementById = id => elements.get(id) || null;
@@ -398,65 +444,61 @@ test('combined wrong export merges libraries once in shuffled dictation order an
   assert.ok(summaryHtml.includes('id="exportCombinedWrongBtn"'), 'summary offers the merged export');
   assert.ok(!summaryHtml.includes('data-combined-export='), 'no per-library export buttons on a combined summary');
   await elements.get('exportCombinedWrongBtn').onclick();
-  assert.equal(sheets.length, 4, 'merged export button downloads one workbook');
+  assert.equal(images.length, 4, 'merged export button downloads one image');
+  assert.deepEqual(images.at(-1).values, values);
 
   // 统计页从任意一个词库的这条记录点"导出错词"，得到的也是同一份合并文件
   for (const lib of api.getData().libraries) {
-    await api.exportRecordWrongWordsXlsx(lib, lib.dailyRecords.at(-1), '该记录没有错词可导出。');
-    const statsCells = sheets.at(-1).cells;
-    assert.deepEqual([2, 3].map(row => statsCells.get(row + ',1').value), [2, 3]);
-    assert.deepEqual([2, 3].map(row => statsCells.get(row + ',3').value), ['b', 'shared']);
-    assert.equal(statsCells.get('3,2').value, 'A释义0；B释义0');
-    assert.equal(statsCells.has('4,1'), false, 'stats export merges the shared word once');
+    await api.exportRecordWrongWordsJpg(lib, lib.dailyRecords.at(-1), '该记录没有错词可导出。');
+    assert.deepEqual(images.at(-1).values, values);
+    assert.equal(images.at(-1).name, name);
   }
-  assert.equal(sheets.length, 6);
-  assert.equal(filenames.at(-1), '今日错词-多词库-' + task.date + '.xlsx');
+  assert.equal(images.length, 6);
 
   // 更早的旧记录没有整场听写序号，无法还原合并顺序：退回单库导出，不硬合并出重复序号
   api.getData().libraries.forEach(lib => { delete lib.dailyRecords.at(-1).dictationNumbers; });
   const [libA] = api.getData().libraries;
-  await api.exportRecordWrongWordsXlsx(libA, libA.dailyRecords.at(-1), '该记录没有错词可导出。');
-  assert.equal(sheets.length, 7);
-  assert.equal(sheets.at(-1).cells.get('2,3').value, 'shared');
-  assert.equal(sheets.at(-1).cells.has('3,1'), false, 'legacy record exports its own library only');
+  await api.exportRecordWrongWordsJpg(libA, libA.dailyRecords.at(-1), '该记录没有错词可导出。');
+  assert.equal(images.length, 7);
+  assert.equal(images.at(-1).values[7], 'shared');
+  assert.equal(images.at(-1).values.length, 10, 'legacy record exports its own library only');
 });
 
 test('combined wrong export supports one library with mistakes and an all-correct session', async () => {
   for (const allCorrect of [false, true]) {
-    const { api, library, setup } = app();
+    const { api, env, library, setup } = app();
     const libs = setup([library('A', ['a']), library('B', ['b', 'c'])]);
     const task = api.planCombinedTask(libs);
     api.getData().combinedDraftTask = task;
     const checked = allCorrect ? [] : ['combined_2'];
     const summaries = api.saveCombinedResult(task, checked);
-    const { ExcelJS, sheets } = fakeExcel();
-    api.stubExcel(ExcelJS, async () => {});
-    await api.exportCombinedWrongWordsXlsx({ task, checked, summaries });
+    const images = captureWrongImages(env);
+    await api.exportCombinedWrongWordsJpg({ task, checked, summaries });
     if (allCorrect) {
-      assert.equal(sheets.length, 0);
+      assert.equal(images.length, 0);
       assert.equal(api.queuedMessages().at(-1), '本次没有错词可导出。');
     } else {
-      assert.equal(sheets[0].cells.get('2,1').value, 3);
-      assert.equal(sheets[0].cells.get('2,3').value, 'c');
+      assert.equal(images[0].values[5], '3');
+      assert.equal(images[0].values[7], 'c');
     }
   }
 });
 
 test('single-library wrong export uses task positions for new and legacy records', async () => {
-  const { api, library, setup } = app();
+  const { api, env, library, setup } = app();
   const [lib] = setup([library('A', ['a', 'b', 'c'])]);
   lib.words.forEach((word, index) => { word.originalNo = 101 + index; });
   const task = api.buildTodayTask(lib, false);
   task.taskWordIds = ['c', 'a', 'b'];
   const record = api.createDailyRecord(lib, task, ['b', 'c']);
-  const { ExcelJS, sheets } = fakeExcel();
-  api.stubExcel(ExcelJS, async () => {});
+  const images = captureWrongImages(env);
   for (const legacy of [false, true]) {
     if (legacy) delete record.dictationNumbers;
-    await api.exportWrongWordsXlsx(lib, record);
-    const cells = sheets.at(-1).cells;
-    assert.deepEqual([2, 3].map(row => cells.get(row + ',1').value), [1, 3]);
-    assert.deepEqual([2, 3].map(row => cells.get(row + ',3').value), ['c', 'b']);
+    await api.exportWrongWordsJpg(lib, record);
+    const { name, values } = images.at(-1);
+    assert.match(name, /^今日错词-Day1-.*\.jpg$/);
+    assert.deepEqual([values[5], values[10]], ['1', '3']);
+    assert.deepEqual([values[7], values[12]], ['c', 'b']);
   }
 });
 
