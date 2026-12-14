@@ -394,15 +394,6 @@
     }
 
     /* §5.4 次要进度条：降一级视觉权重 */
-    .secondary-bar { padding: 10px 14px; }
-    .secondary-bar .stats { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
-    .secondary-bar .stat {
-      min-height: 48px;
-      background: transparent;
-      border-color: transparent;
-      box-shadow: none;
-    }
-    .secondary-bar .stat .num { font-size: 17px; font-weight: 700; color: var(--color-text-secondary); }
 
     /* §5.7 危险操作区块：统一使用全站紫色系 */
     .danger-zone-section {
@@ -673,75 +664,7 @@
       flex-shrink: 0;
     }
 
-    /* 今日信息合并卡：左边主要，右边次要 */
-    .today-combined-bar {
-      border-left: 3px solid var(--color-primary);
-      padding: 10px 16px;
-    }
-    .today-combined-inner {
-      display: flex;
-      gap: 12px;
-      align-items: stretch;
-    }
-    .today-primary-stats {
-      flex: 1;
-      min-width: 0;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .today-primary-stats .stat {
-      background: var(--color-bg);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-card);
-      padding: 8px 10px;
-      min-height: 52px;
-    }
-    .today-primary-stats .stat .num {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--color-primary-dark);
-    }
-    .today-divider {
-      width: 1px;
-      background: var(--color-border);
-      flex-shrink: 0;
-    }
-    .today-secondary-stats {
-      flex: 1;
-      min-width: 0;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      align-content: start;
-    }
-    .today-secondary-stats .stat {
-      background: transparent;
-      border: none;
-      border-radius: var(--radius-card);
-      padding: 8px 8px;
-      min-height: 48px;
-    }
-    .today-secondary-stats .stat .num {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--color-text-secondary);
-    }
 
-    /* 进度区域容器：让"进入标记错误"按钮定位到右上角 */
-    .player-progress-area {
-      position: relative;
-      width: 100%;
-      text-align: center;
-    }
-    .player-go-mark-btn {
-      position: absolute;
-      top: 6px;
-      right: 20px;
-      font-size: 14px;
-      padding: 8px 18px;
-      min-height: 42px;
-    }
 
     input[type="range"] { accent-color: var(--color-primary); }
 
@@ -775,13 +698,7 @@
       .today-banner .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .today-banner .stat .num { font-size: 22px; }
       /* 窄屏合并信息区：竖向堆叠 */
-      .today-combined-inner { flex-direction: column; gap: 8px; }
-      .today-divider { width: 100%; height: 1px; }
-      .today-primary-stats { grid-template-columns: repeat(2, 1fr); }
-      .today-primary-stats .stat .num { font-size: 18px; }
-      .today-secondary-stats { grid-template-columns: repeat(3, 1fr); }
       /* 进度右上角按钮在窄屏下缩小一点 */
-      .player-go-mark-btn { font-size: 12px; padding: 5px 10px; min-height: 32px; }
       .settings-voice-actions {
         grid-column: span 12;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -893,30 +810,8 @@
       .table-card-layout input[type="number"] { width: 80px; min-width: 0; }
 
       /* 3. 今日听写页："进入标记错误"按钮改为静态流，不与计数文字重叠 */
-      .player-go-mark-btn {
-        position: static;
-        display: block;
-        margin: 10px auto 0;
-        font-size: 13px;
-        padding: 8px 14px;
-        min-height: 42px;
-        width: auto;
-      }
 
       /* 4. 今日横幅：主要数据 2×2，次要数据紧凑三列 */
-      .today-primary-stats {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-      }
-      .today-primary-stats .stat { min-height: 48px; padding: 7px 8px; }
-      .today-primary-stats .stat .num { font-size: 18px; }
-      .today-secondary-stats {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
-      }
-      .today-secondary-stats .stat { min-height: 38px; padding: 4px 5px; }
-      .today-secondary-stats .stat .num { font-size: 14px; }
-      .today-secondary-stats .stat .small { font-size: 10px; }
 
       /* 5. 统计页4列格：在手机上改为2列 */
       .stats-4col { grid-template-columns: repeat(2, 1fr); }
@@ -1097,36 +992,11 @@
     .tag.new, .tag.review, .tag.multi { background: var(--color-primary-light); color: var(--color-primary-dark); }
     .tag.wrong { background: var(--color-danger-light); color: var(--color-danger); }
 
-    .today-combined-bar {
-      padding: 16px 18px;
-      border: 1px solid #cce8e6;
-      border-left: 4px solid var(--color-primary);
-      background: #ffffff;
-      box-shadow: var(--shadow-card);
-    }
 
-    .today-combined-inner { gap: 18px; }
-    .today-divider { background: var(--color-border); }
-    .today-primary-stats { flex: 1.35; gap: 6px; }
-    .today-secondary-stats { flex: 1; gap: 6px; }
 
-    .today-primary-stats .stat,
-    .today-secondary-stats .stat {
-      min-height: 66px;
-      padding: 8px 10px;
-      background: #eef9f8;
-      border: 1px solid #d8efed;
-    }
 
-    .today-primary-stats .stat:first-child { background: #dff5f3; }
-    .today-primary-stats .stat .small,
-    .today-secondary-stats .stat .small { color: var(--color-text-secondary); }
 
-    .today-primary-stats .stat .num { color: var(--color-primary-dark); font-size: 26px; }
-    .today-secondary-stats .stat .num { color: var(--color-text-primary); font-size: 18px; }
 
-    .secondary-bar { padding: 10px 14px; background: #ffffff; }
-    .secondary-bar .stat { border-radius: 0; }
 
     .player {
       min-height: 390px;
@@ -1139,7 +1009,6 @@
 
     .progress-big { font-size: 38px; color: var(--color-text-primary); }
     .word-hidden { color: var(--color-text-secondary); }
-    .player-go-mark-btn { top: 0; right: 0; }
 
     .answer-grid .notice {
       min-height: 50px;
@@ -1149,47 +1018,14 @@
       border-color: transparent;
     }
 
-    .today-mobile-summary { display: none; }
 
-    .today-page-header > .row {
-      align-items: flex-start;
-      justify-content: flex-start;
-      gap: 18px;
-    }
 
-    .today-heading-block {
-      min-width: 0;
-      flex: 0 0 auto;
-    }
 
-    .today-header-controls {
-      display: flex;
-      align-items: flex-start;
-      justify-content: flex-end;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-left: auto;
-    }
 
-    .today-heading-block h2 { margin-bottom: 7px; }
 
-    .today-date-field {
-      width: 176px;
-      gap: 3px;
-    }
 
-    .today-date-field input { min-height: 40px; }
 
-    .today-date-field .small {
-      line-height: 1.2;
-      margin-left: 2px;
-    }
 
-    .today-header-controls > button {
-      min-height: 40px;
-      margin-top: 22px;
-      white-space: nowrap;
-    }
 
     .task-meta-title {
       margin-bottom: 7px;
@@ -1666,12 +1502,7 @@
       :root { --content-width: 100%; }
       .topbar, nav, main { padding-left: 18px; padding-right: 18px; }
       .card { padding: 16px; }
-      .today-combined-inner { gap: 10px; }
-      .today-primary-stats .stat,
-      .today-secondary-stats .stat { padding: 7px 6px; }
       .player { min-height: 350px; }
-      .today-page-header > .row { flex-wrap: wrap; }
-      .today-header-controls { flex: 1 1 100%; }
       .wrong-book-header { align-items: flex-start; }
       .wrong-book-controls { grid-template-columns: 150px minmax(210px, 1fr); }
       .cloud-account-row {
@@ -1687,15 +1518,6 @@
       .library-switcher { width: 100%; }
       .library-switcher select { min-width: 0; flex: 1; }
       .card { padding: 14px; }
-      .today-combined-bar { padding: 12px 13px; }
-      .today-combined-inner { display: none; }
-      .today-mobile-summary {
-        display: grid;
-        gap: 3px;
-      }
-      .today-mobile-summary strong { color: var(--color-primary-dark); font-size: 19px; }
-      .today-mobile-summary span { color: var(--color-text-primary); font-size: 13px; }
-      .today-mobile-summary small { color: var(--color-text-secondary); font-size: 11px; }
       .player { min-height: 0; padding: 16px 10px; gap: 13px; }
       .progress-big { font-size: 31px; }
       .task-meta-controls {
@@ -1706,21 +1528,6 @@
       .task-meta-controls input,
       .task-meta-controls button { width: 100%; height: 46px; margin: 0; }
       .task-meta-note { grid-column: 1 / -1; }
-      .today-page-header > .row { gap: 12px; }
-      .today-header-controls {
-        width: 100%;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 8px;
-      }
-      .today-date-field { width: 100%; }
-      .today-header-controls > button {
-        width: 100%;
-        min-height: 44px;
-        padding: 8px 9px;
-        font-size: 13px;
-      }
-      .today-header-controls > button:nth-of-type(n + 2) { margin-top: 0; }
       .player-settings-toggle {
         display: inline-flex;
         align-items: center;
@@ -1812,9 +1619,6 @@
     }
 
     @media (max-width: 520px) {
-      .today-header-controls > button { margin-top: 0; }
-      .today-header-controls .today-date-field { grid-column: 1 / -1; }
-      .today-header-controls .today-date-field + button { margin-top: 0; }
       .cloud-account-row label { grid-column: 1 / -1; }
       .manual-setup-grid { grid-template-columns: 1fr; }
       .settings-toggle-row { display: grid; grid-template-columns: 1fr; }
@@ -1841,6 +1645,153 @@
     .sync-indicator[data-problem="true"] { color: var(--danger, #a04137); font-weight: 650; }
     .sync-indicator-panel { position: absolute; z-index: 20; inset-inline-start: 0; margin-top: 6px; width: min(240px, 52vw); }
     .sync-indicator-panel button { margin-top: 8px; }
+    /* 紧凑导航与听写工作区 */
+    :root { --color-primary: #007e7b; --color-primary-dark: #006460; --color-bg: #f4f7f6; }
+    .topbar { grid-template-columns: auto 1fr minmax(165px,auto); min-height: 60px; padding: 7px 22px; gap: 24px; }
+    .site-title-row { gap: 8px; }
+    .site-logo { width: 32px; height: 32px; }
+    h1 { font-size: 18px; white-space: nowrap; }
+    .topbar nav { padding: 0; margin: 0; }
+    .nav-btn { white-space: nowrap; padding: 6px 12px; min-height: 36px; }
+    .library-switcher { min-width: 0; background: white; padding: 0; }
+    .library-switcher select { min-width: 0; width: clamp(154px, 18vw, 244px); min-height: 36px; padding: 5px 8px; }
+    main { padding: 18px 20px 36px; }
+    .grid { gap: 12px; }
+    .card { padding: 14px; box-shadow: 0 1px 2px #193a3506; }
+    .session-grid { max-width: 860px; margin-inline: auto; }
+    .session-grid > *, .session-heading > *, .session-options { min-width: 0; }
+    .session-heading, .session-options, .session-meta, .task-breakdown, .mark-submit {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .session-heading { padding: 3px 0; overflow-wrap: anywhere; }
+    .session-heading h2 { font-size: 20px; margin: 0 0 4px; }
+    .session-options { gap: 6px; justify-content: flex-start; }
+    .session-details { position: relative; }
+    .session-options button, .session-details summary, .player .ghost, .player .auto-play-toggle {
+      min-height: 36px; padding: 6px 11px; font-size: 14px; font-weight: 500;
+    }
+    .session-details summary { border: 1px solid var(--color-border); background: white; border-radius: 7px; cursor: pointer; }
+    .session-options-panel { position: absolute; right: 0; z-index: 25; top: calc(100% + 5px); width: 210px;
+      background: white; padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 6px 20px #183e3920; display: grid; gap: 10px; }
+    .session-warning:not(:has(.notice)) { display: none; }
+    .result-sheet .result-rate { font-size: 26px; font-weight: 700; color: var(--color-primary-dark); }
+    .result-sheet h3 { margin: 0; }
+    .result-sheet #autoCloudUploadStatus { padding: 5px 0; border: none; background: transparent; }
+    .result-sheet details { padding: 8px 0; }
+    .result-sheet summary { cursor: pointer; }
+    .result-sheet .result-actions { padding-top: 12px; border-top: 1px solid var(--color-border); }
+    .session-plan { display: grid; gap: 10px; }
+    .session-plan summary { color: var(--color-primary-dark); cursor: pointer; }
+    .session-plan p { margin: 6px 0 0; font-size: 14px; }
+    .session-total { font-weight: 600; margin-bottom: 6px; }
+    .session-total strong { font-size: 27px; color: var(--color-primary-dark); }
+    .task-breakdown { justify-content: flex-start; gap: 5px 17px; font-size: 14px; color: #526666; }
+    .task-breakdown b { color: var(--color-text-primary); margin-inline-start: 2px; font-variant-numeric: tabular-nums; }
+    .session-meta { font-size: 13px; color: #526666; padding: 0 3px; }
+    .session-meta > span:empty { display: none; }
+    .study-plan-section .section-toggle-info { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+    .study-plan-section .section-toggle-title { font-size: 15px; }
+    .study-plan-section .section-toggle-desc { margin: 0; }
+    .study-library-plan fieldset:disabled { display: none; }
+    .player-card { padding: 16px 20px; }
+    .player-card .player { display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: left;
+      min-height: 0; background: transparent; padding: 0; border: none; }
+    .player-card .progress-big { font-size: 26px; font-variant-numeric: tabular-nums; }
+    .player progress { width: 100%; height: 6px; border: 0; border-radius: 8px; overflow: hidden; appearance: none; background: #e4eeed; accent-color: var(--color-primary); }
+    .player progress::-webkit-progress-bar { background: #e4eeed; }
+    .player progress::-webkit-progress-value { background: var(--color-primary); border-radius: 8px; }
+    .player progress::-moz-progress-bar { background: var(--color-primary); }
+    .player-settings-toggle { display: inline-flex; align-items: center; justify-content: center; }
+    .player-settings-block { display: none; }
+    .player-settings-block.is-open { display: grid; }
+    .player .player-actions { display: grid; grid-template-columns: 1fr 1.55fr 1fr; width: min(100%,470px); gap: 9px; margin: 12px auto 0; }
+    .player .player-actions button { min-height: 48px; font-size: 15px; padding: 7px 4px; }
+    .player .player-actions #playCurrentBtn { grid-column: auto; }
+    .player-secondary { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px; position: relative; }
+    .player-answers { display: contents; }
+    .player .answer-toggle-row { display: flex; width: auto; gap: 10px; }
+    .player .answer-toggle-row button { width: auto; padding: 6px 9px; font-size: 14px; }
+    .player .answer-grid { grid-column: 1 / -1; min-width: 0; width: 100%; text-align: center; }
+    .player .answer-grid .notice:only-child { grid-column: 1 / -1; }
+    .player .answer-grid .notice { justify-content: center; flex-wrap: wrap; overflow-wrap: anywhere; }
+    .player .auto-play-control { position: static; }
+    .player .auto-play-menu { top: calc(100% + 2px); bottom: auto; width: min(280px,100%); }
+    .player-foot { border-top: 1px solid var(--color-border); padding-top: 10px; gap: 8px; }
+    .player-foot > span { overflow-wrap: anywhere; }
+    .player-foot #goMarkBtn { margin-left: auto; color: var(--color-primary-dark); }
+    .keyboard-hint { margin-left: auto; }
+    .mark-sheet { padding: 12px 14px 0; }
+    .mark-sheet h3 { margin: 0; }
+    .mark-list { margin-top: 10px; }
+    .mark-list table { table-layout: fixed; }
+    .mark-list tbody tr { cursor: pointer; }
+    .mark-list tbody tr:hover { background: #f6faf9; }
+    .mark-list tbody tr:has(:checked) { background: #fff4ed; }
+    .mark-list th, .mark-list td { padding: 6px 4px; overflow-wrap: anywhere; min-width: 0; }
+    .mark-list td { height: 44px; }
+    .mark-list th { top: 60px; background: #eef5f4; }
+    .mark-list th:first-child { width: 42px; }
+    .mark-list th:nth-child(2) { width: 48px; }
+    .mark-list th:nth-child(3) { width: 90px; }
+    .mark-list th:last-child { width: 118px; }
+    .mark-list .original-number { font-size: 13px; color: #556665; }
+    .mark-list input[type=checkbox] { width: 18px; height: 18px; min-height: 0; margin: 0; vertical-align: middle; cursor: pointer; accent-color: #ba542d; }
+    .mark-submit { position: sticky; bottom: 0; background: white; padding: 9px 0 max(9px,env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); flex-wrap: nowrap; z-index: 3; }
+    .mark-submit button { flex-shrink: 0; }
+    #selectedWrongSummary { max-height: 60px; overflow: auto; overflow-wrap: anywhere; }
+    @media(max-width: 1000px) {
+      .topbar { grid-template-columns: 1fr minmax(120px,44%); gap: 4px 10px; padding: 6px 14px 4px; }
+      .topbar nav { grid-row: 2; grid-column: 1 / -1; }
+      .topbar .library-switcher select { width: 100%; }
+      .library-switcher .small { display: none; }
+      .mark-list th { top: 90px; }
+    }
+    @media(max-width: 820px) {
+      main { padding: 12px; }
+      .nav-btn { min-height: 40px; }
+      .mark-list th { top: 0; }
+      .session-options button, .session-details summary, .player .ghost, .player .auto-play-toggle { min-height: 44px; display: inline-flex; align-items: center; }
+      .session-details summary::after { content: " ▾"; margin-left: 5px; }
+      .keyboard-hint { display: none; }
+      .player .auto-play-control > button { justify-content: center; }
+    }
+    @media(max-width: 620px) {
+      .topbar { padding-inline: 10px; grid-template-columns: minmax(0,1fr) minmax(100px,41%); }
+      .site-title-row { gap: 4px 6px; flex-wrap: wrap; }
+      .site-logo { width: 26px; height: 26px; }
+      h1 { font-size: 16px; }
+      .sync-indicator { font-size: 11px; }
+      .sync-indicator summary { max-width: 138px; text-overflow: ellipsis; overflow: hidden; }
+      .sync-indicator-panel { inset-inline-start: 0; width: min(220px, 58vw); }
+      .topbar nav { justify-content: space-between; gap: 0; }
+      .nav-btn { flex: 1 0 auto; font-size: 13px; padding: 6px; min-height: 44px; }
+      .session-heading { gap: 8px; }
+      .session-options button, .session-details summary { font-size: 13px; padding: 6px 9px; }
+      .session-details { position: static; }
+      .session-heading { position: relative; }
+      .session-options-panel { right: 0; }
+      .session-heading h2 { font-size: 18px; }
+      .task-breakdown { gap: 4px 12px; font-size: 13px; }
+      .session-plan #buildTaskBtn, .session-plan #startDictationBtn { width: 100%; }
+      .player-card { padding: 12px; }
+      .player-card .progress-big { font-size: 23px; }
+      .player .player-actions { gap: 6px; margin-top: 4px; }
+      .player-secondary, .player .answer-toggle-row { gap: 5px; }
+      .player .answer-toggle-row button, .player .auto-play-toggle { font-size: 13px; padding: 6px; }
+      .player .player-actions button { font-size: 14px; }
+      .player .answer-grid .small { font-size: 12px; }
+      .mark-sheet { padding: 10px 8px 0; }
+      .mark-list th, .mark-list td { font-size: 13px; padding: 5px 2px; }
+      .mark-list th:first-child { width: 27px; }
+      .mark-list th:nth-child(2) { width: 35px; }
+      .mark-list th:nth-child(3) { width: 51px; }
+      .mark-list tr > :last-child { display: none; }
+      .mark-list .library-tag { display: none; }
+      .result-sheet .table-wrap table { width: 100%; table-layout: fixed; }
+      .result-sheet .table-wrap :is(th,td) { font-size: 13px; padding: 6px 3px; overflow-wrap: anywhere; white-space: normal; min-width: 0; }
+      .result-sheet th:first-child, .result-sheet th:last-child { width: 34px; }
+      .study-plan-section .section-toggle-desc { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1857,12 +1808,12 @@
           </div>
         </details>
       </div>
+      <nav id="mainNav"></nav>
       <div class="library-switcher">
         <span class="small muted">当前词库</span>
         <select id="librarySelect" aria-label="切换词库"></select>
       </div>
     </div>
-    <nav id="mainNav"></nav>
   </header>
 
   <main id="app"></main>
@@ -2122,6 +2073,7 @@
         delayedReviewCompleted: false,
         delayedReviewPostponed: false,
         wrongReviewDueDay: null,
+        reviewAnchorDay: null,
         wrongReviewStage: 0,
         wrongReviewCompletedCount: 0,
         lastExitedWrongPoolDay: null,
@@ -2755,57 +2707,77 @@
         .sort((a, b) => a.index - b.index);
     }
 
-    function getDueDelayedReviewWords(dayNumber, lib = getCurrentLibrary()) {
-      return lib.words
-        .filter(word => {
-          const dueDay = word.wrongReviewDueDay ?? word.delayedReviewDay;
-          return word.firstLearnDay != null
-            && Number(word.wrongCount || 0) > 0
-            && !word.isPendingWrong
-            && dueDay != null
-            && !word.delayedReviewCompleted
-            && Number(dueDay) <= Number(dayNumber);
-        })
-        .sort((a, b) => {
-          const ad = a.wrongReviewDueDay ?? a.delayedReviewDay;
-          const bd = b.wrongReviewDueDay ?? b.delayedReviewDay;
-          if (ad !== bd) return ad - bd;
-          return a.index - b.index;
-        });
+    // 本地日期按日历日计算，UTC 只用于整数日运算，避免夏令时和时区偏移。
+    function calendarDay(date) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+      const ms = Date.parse(date + "T00:00:00Z");
+      return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === date ? ms / 86400000 : null;
     }
 
-    function getLastReviewPracticeDay(lib, wordId) {
-      return (lib.dailyRecords || []).reduce((latestDay, record) => {
-        const reviewIds = [
-          ...(record.delayedReviewWordIds || []),
-          ...(record.wrongReviewWordIds || []),
-          ...(record.supplementReviewWordIds || [])
-        ];
-        return reviewIds.includes(wordId)
-          ? Math.max(latestDay, Number(record.dayNumber || 0))
-          : latestDay;
-      }, 0);
+    function reviewCalendar(lib, date = todayDate(), trackAttempts = false) {
+      const now = calendarDay(date);
+      const dates = new Map();
+      const lastPractice = new Map();
+      const lastAttempt = new Map();
+      const lastFormal = new Map();
+      for (const record of lib.dailyRecords) {
+        const day = Number(record.dayNumber);
+        dates.set(day, calendarDay(record.date));
+        if (trackAttempts) {
+          for (const id of record.taskWordIds || []) lastAttempt.set(id, Math.max(day, lastAttempt.get(id) || 0));
+        }
+        const supplement = new Set(record.supplementReviewWordIds || []);
+        for (const id of [...(record.delayedReviewWordIds || []), ...(record.wrongReviewWordIds || []), ...supplement]) {
+          lastPractice.set(id, Math.max(day, lastPractice.get(id) || 0));
+          if (!supplement.has(id) && record.sourceMap?.[id]?.includes("review")) {
+            lastFormal.set(id, Math.max(day, lastFormal.get(id) || 0));
+          }
+        }
+      }
+      // 原来记录的到期 Day 减去排期起点，保留当时的间隔。找不到可靠日期时沿用 Day。
+      function dueDate(word) {
+        const due = getWrongReviewDueDay(word);
+        const anchor = Number(word.reviewAnchorDay || (word.wrongReviewCompletedCount > 0
+          ? lastFormal.get(word.id) : word.lastExitedWrongPoolDay));
+        const start = dates.get(anchor);
+        return due != null && anchor > 0 && start != null && due > anchor ? start + due - anchor : null;
+      }
+      function remaining(word, day) {
+        const due = getWrongReviewDueDay(word);
+        if (due == null) return Infinity;
+        const scheduled = dueDate(word);
+        return now != null && scheduled != null ? scheduled - now : due - day;
+      }
+      function cooled(from, day) {
+        if (!from) return true;
+        const start = dates.get(from);
+        return (start != null && now != null ? now - start : day - from) >= SUPPLEMENT_REVIEW_COOLDOWN_DAYS;
+      }
+      function label(word) {
+        const value = dueDate(word);
+        return value == null ? null : new Date(value * 86400000).toISOString().slice(0, 10);
+      }
+      return { lastPractice, lastAttempt, remaining, cooled, label };
     }
 
-    function getSupplementReviewWords(dayNumber, lib = getCurrentLibrary(), excludedIds = []) {
+    function getDueDelayedReviewWords(dayNumber, lib = getCurrentLibrary(), calendar = reviewCalendar(lib)) {
+      const remaining = word => calendar.remaining(word, dayNumber);
+      return lib.words.filter(word => word.firstLearnDay != null && Number(word.wrongCount || 0) > 0
+        && !word.isPendingWrong && !word.delayedReviewCompleted && remaining(word) <= 0)
+        .sort((a, b) => remaining(a) - remaining(b) || a.index - b.index);
+    }
+
+    function getSupplementReviewWords(dayNumber, lib = getCurrentLibrary(), excludedIds = [], calendar = reviewCalendar(lib, null)) {
       if (!lib?.settings?.autoFillReviewWords) return [];
       const excluded = new Set(excludedIds);
       return lib.words
-        .filter(word => {
-          const lastReviewDay = getLastReviewPracticeDay(lib, word.id);
-          // 刚移出错词池的词没有任何复查记录，以前会被当成"冷却期已过"，出池第二天就被拿来补充练习。
-          // 出池后同样要等满冷却天数，正式复查之前留出间隔。
-          const exitedDay = Number(word.lastExitedWrongPoolDay || 0);
-          return word.firstLearnDay != null
-            && Number(word.wrongCount || 0) > 0
-            && !word.isPendingWrong
-            && !excluded.has(word.id)
-            && (!lastReviewDay || Number(dayNumber) - lastReviewDay >= SUPPLEMENT_REVIEW_COOLDOWN_DAYS)
-            && (!exitedDay || Number(dayNumber) - exitedDay >= SUPPLEMENT_REVIEW_COOLDOWN_DAYS);
-        })
+        .filter(word => word.firstLearnDay != null && Number(word.wrongCount || 0) > 0
+          && !word.isPendingWrong && !excluded.has(word.id)
+          && calendar.cooled(calendar.lastPractice.get(word.id), dayNumber)
+          && calendar.cooled(Number(word.lastExitedWrongPoolDay), dayNumber))
         .sort((a, b) => {
-          const aLastReviewDay = getLastReviewPracticeDay(lib, a.id);
-          const bLastReviewDay = getLastReviewPracticeDay(lib, b.id);
+          const aLastReviewDay = calendar.lastPractice.get(a.id) || 0;
+          const bLastReviewDay = calendar.lastPractice.get(b.id) || 0;
           if (!aLastReviewDay && bLastReviewDay) return -1;
           if (aLastReviewDay && !bLastReviewDay) return 1;
           if (aLastReviewDay !== bLastReviewDay) return aLastReviewDay - bLastReviewDay;
@@ -2844,16 +2816,6 @@
         }
       });
 
-      supplementReviewWords.forEach(word => {
-        if (selectedStandaloneReviewCount >= reviewLimit
-          || selectedIdSet.size >= DAILY_MAX_WORDS
-          || selectedIdSet.has(word.id)) return;
-        selectedReviewIds.push(word.id);
-        selectedSupplementReviewIds.push(word.id);
-        selectedIdSet.add(word.id);
-        selectedStandaloneReviewCount += 1;
-      });
-
       pendingWrongWords.forEach(word => {
         if (word.manualReviewPracticePending && !selectedReviewIds.includes(word.id)) {
           selectedReviewIds.push(word.id);
@@ -2869,6 +2831,16 @@
         selectedIdSet.add(word.id);
       }
 
+      supplementReviewWords.forEach(word => {
+        if (selectedStandaloneReviewCount >= reviewLimit
+          || selectedIdSet.size >= DAILY_MAX_WORDS
+          || selectedIdSet.has(word.id)) return;
+        selectedReviewIds.push(word.id);
+        selectedSupplementReviewIds.push(word.id);
+        selectedIdSet.add(word.id);
+        selectedStandaloneReviewCount += 1;
+      });
+
       return {
         pendingWrongWordIds: selectedWrongIds,
         delayedReviewWordIds: uniqueWordIds(selectedReviewIds),
@@ -2881,18 +2853,23 @@
       };
     }
 
-    function buildTodayTask(lib = getCurrentLibrary(), persist = true) {
-      if (!lib) return null;
-      if (persist && lib.currentDraftTask) return lib.currentDraftTask;
-
+    function planTodayWords(lib, combined = false) {
       const dayNumber = getNextDayNumber(lib);
       const plannedNewCount = getPlannedNewWordCount(dayNumber, lib);
       const pendingWrongWords = getPendingWrongWords(lib);
-      const dueReviewWords = getDueDelayedReviewWords(dayNumber, lib);
+      // 多库仍在去重后校验总量，避免静默截断合并计划。单库超量按上次出题场次轮转。
+      const deferred = combined ? 0 : Math.max(0, pendingWrongWords.length - DAILY_MAX_WORDS);
+      const calendar = reviewCalendar(lib, todayDate(), deferred > 0);
+      if (deferred) {
+        const last = word => calendar.lastAttempt.get(word.id) || Number(word.lastWrongDay || 0);
+        pendingWrongWords.sort((a, b) => last(a) - last(b) || a.index - b.index);
+        pendingWrongWords.length = DAILY_MAX_WORDS;
+      }
+      const dueReviewWords = getDueDelayedReviewWords(dayNumber, lib, calendar);
       const supplementReviewWords = getSupplementReviewWords(dayNumber, lib, [
         ...pendingWrongWords.map(word => word.id),
         ...dueReviewWords.map(word => word.id)
-      ]);
+      ], calendar);
       const unlearnedWords = getUnlearnedWords(lib);
       const limited = applyDailyLimit(
         pendingWrongWords,
@@ -2902,6 +2879,14 @@
         lib.settings,
         supplementReviewWords
       );
+      return { limited, dayNumber, calendar, deferred };
+    }
+
+    function buildTodayTask(lib = getCurrentLibrary(), persist = true, combined = false) {
+      if (!lib) return null;
+      if (persist && lib.currentDraftTask?.taskWordIds?.length) return lib.currentDraftTask;
+
+      const { limited, dayNumber, deferred } = planTodayWords(lib, combined);
       const sourceMap = {};
 
       function addSource(ids, source) {
@@ -2927,6 +2912,8 @@
 
       const task = {
         taskId: uid("task"),
+        calendarReview: true,
+        deferredWrongCount: deferred,
         dayNumber,
         date: todayDate(),
         createdAt: nowIso(),
@@ -2942,9 +2929,9 @@
         wrongOverflow: limited.wrongOverflow,
         sourceMap
       };
-      if (persist) {
+      if (persist && taskWordIds.length) {
         lib.currentDraftTask = task;
-        saveData();
+        if (!saveData()) { lib.currentDraftTask = null; return null; }
       }
       return task;
     }
@@ -2965,7 +2952,7 @@
 
     // 单库草稿如果是在错词池变化之前生成的，就不能直接拿来合并，否则新加的错词进不来。
     function isDraftStillCurrent(lib, draft) {
-      if (!draft || Number(draft.dayNumber) !== getNextDayNumber(lib)) return false;
+      if (!draft?.taskWordIds?.length || Number(draft.dayNumber) !== getNextDayNumber(lib)) return false;
       if (!draft.taskWordIds.every(id => getWordById(lib, id))) return false;
       const pool = getPendingWrongWords(lib).map(word => word.id).sort();
       const draftPool = uniqueWordIds(draft.pendingWrongWordIds).sort();
@@ -2977,7 +2964,7 @@
         libraryId: lib.libraryId,
         libraryName: lib.libraryName,
         poolState: combinedPoolState(lib),
-        task: clone(useDrafts && isDraftStillCurrent(lib, lib.currentDraftTask) ? lib.currentDraftTask : buildTodayTask(lib, false))
+        task: clone(useDrafts && isDraftStillCurrent(lib, lib.currentDraftTask) ? lib.currentDraftTask : buildTodayTask(lib, false, true))
       }));
       const entries = [];
       const byEnglish = new Map();
@@ -2995,7 +2982,7 @@
             byEnglish.set(key, entry);
             entries.push(entry);
           }
-          entry.references.push({ libraryId: lib.libraryId, wordId, libraryName: lib.libraryName, meaning: word.meaning });
+          entry.references.push({ libraryId: lib.libraryId, wordId, libraryName: lib.libraryName, originalNo: getWordOriginalNo(word, word.index), meaning: word.meaning });
           sourceMap[entry.id] = uniqueWordIds([...(sourceMap[entry.id] || []), ...(part.task.sourceMap[wordId] || ["new"])]);
           if (part.task.pendingWrongWordIds.includes(wordId)) categories.wrong.push(entry.id);
           if (part.task.delayedReviewWordIds.includes(wordId)) categories.review.push(entry.id);
@@ -3037,6 +3024,30 @@
         return "合并去重后共有 " + counts.total + " 个词，其中错词池就有 " + counts.wrong + " 个（" + detail + "），已超过整场 60 个上限，调新词数也降不下来。请先在学习计划里只勾一个词库，单独把它的错词听写掉，再回来合并。";
       }
       return "合并去重后共有 " + counts.total + " 个词，超过整场 60 个上限。请先在学习计划中调小各词库的新词数或复查数。";
+    }
+
+    function libraryCode(index) {
+      let code = "";
+      for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
+        code = String.fromCharCode(65 + (n - 1) % 26) + code;
+      }
+      return code;
+    }
+
+    function originalNumbers(word, task) {
+      if (!word) return "—";
+      if (!task.parts) return String(getWordOriginalNo(word, word.index));
+      return word.references.map(ref => {
+        const code = libraryCode(task.parts.findIndex(part => part.libraryId === ref.libraryId));
+        // 旧草稿只保存了词库与单词 ID，优先使用新草稿里的原编号快照。
+        const source = ref.originalNo == null && data.libraries.find(lib => lib.libraryId === ref.libraryId);
+        const original = source && getWordById(source, ref.wordId);
+        return code + (ref.originalNo ?? (original ? getWordOriginalNo(original, original.index) : "—"));
+      }).join(" / ");
+    }
+
+    function libraryLegend(task) {
+      return task.parts?.map((part, i) => libraryCode(i) + " · " + part.libraryName).join("　") || "";
     }
 
     function getDictationLibrary() {
@@ -3184,23 +3195,7 @@
     }
 
     function getTodayTaskPreviewCounts(lib = getCurrentLibrary()) {
-      const dayNumber = getNextDayNumber(lib);
-      const plannedNewCount = getPlannedNewWordCount(dayNumber, lib);
-      const pendingWrongWords = getPendingWrongWords(lib);
-      const dueReviewWords = getDueDelayedReviewWords(dayNumber, lib);
-      const supplementReviewWords = getSupplementReviewWords(dayNumber, lib, [
-        ...pendingWrongWords.map(word => word.id),
-        ...dueReviewWords.map(word => word.id)
-      ]);
-      const unlearnedWords = getUnlearnedWords(lib);
-      const limited = applyDailyLimit(
-        pendingWrongWords,
-        dueReviewWords,
-        unlearnedWords,
-        plannedNewCount,
-        lib.settings,
-        supplementReviewWords
-      );
+      const { limited, calendar, deferred } = planTodayWords(lib);
       const taskSet = new Set(uniqueWordIds([
         ...limited.pendingWrongWordIds,
         ...limited.delayedReviewWordIds,
@@ -3210,11 +3205,17 @@
       const reviewSet = new Set(uniqueWordIds(limited.delayedReviewWordIds).filter(id => taskSet.has(id) && !wrongSet.has(id)));
       const newSet = new Set(uniqueWordIds(limited.newWordIds).filter(id => taskSet.has(id) && !wrongSet.has(id) && !reviewSet.has(id)));
       return {
+        deferredWrongCount: deferred,
         new: newSet.size,
         wrong: wrongSet.size,
         review: reviewSet.size,
         supplement: uniqueWordIds(limited.supplementReviewWordIds || []).filter(id => reviewSet.has(id) || wrongSet.has(id)).length,
         total: taskSet.size,
+        nextDate: taskSet.size ? null : lib.words.reduce((first, word) => {
+          if (word.isPendingWrong || word.delayedReviewCompleted || !word.wrongCount) return first;
+          const date = calendar.label(word);
+          return date && (!first || date < first) ? date : first;
+        }, null),
         postponedReview: uniqueWordIds(limited.postponedReviewWordIds).length
       };
     }
@@ -3376,9 +3377,11 @@
             return;
           }
           if (!task.taskWordIds.length) { alert("所选词库今天没有需要听写的单词。"); return; }
+          const previous = data.combinedDraftTask;
+          const previousDate = task.date;
           task.date = document.getElementById("taskDateInput")?.value || task.date;
           data.combinedDraftTask = task;
-          if (!saveData()) return;
+          if (!saveData()) { data.combinedDraftTask = previous; task.date = previousDate; return; }
           combinedPreviewCache = null;
           todaySummary = null;
           dictationIndex = task.currentIndex || 0;
@@ -3393,11 +3396,12 @@
         alert("请先在词库中导入单词。");
         return;
       }
-      const selectedDate = document.getElementById("taskDateInput")?.value || todayDate();
-      const task = buildTodayTask(lib);
-      task.date = selectedDate;
+      const previous = lib.currentDraftTask;
+      const task = previous?.taskWordIds?.length ? { ...previous } : buildTodayTask(lib, false);
+      if (!task.taskWordIds.length) { alert("当前没有可听写的单词。"); return; }
+      task.date = document.getElementById("taskDateInput")?.value || task.date;
       lib.currentDraftTask = task;
-      saveData();
+      if (!saveData()) { lib.currentDraftTask = previous; return; }
       dictationIndex = Math.min(Number(task.currentIndex || 0), Math.max(0, task.taskWordIds.length - 1));
       todaySummary = null;
       renderTodayView("player");
@@ -3409,12 +3413,13 @@
         const old = data.combinedDraftTask;
         const libraries = old.parts.map(part => data.libraries.find(lib => lib.libraryId === part.libraryId)).filter(Boolean);
         const task = planCombinedTask(libraries, false);
+        if (!task.taskWordIds.length) { alert("没有可听写的单词，已保留原任务。"); return; }
         if (task.taskWordIds.length > DAILY_MAX_WORDS) { alert("合并后超过 60 个词，请先调整学习计划。"); return; }
         task.date = old.date;
         stopAutoPlay();
         data.combinedDraftTask = task;
+        if (!saveData()) { data.combinedDraftTask = old; return; }
         dictationIndex = 0;
-        saveData();
         renderTodayView("player");
         return;
       }
@@ -3424,14 +3429,15 @@
         const ok = await requestAppConfirmation("确定要按当前设置重新生成今日任务吗？这不会增加 Day，也不会写入记录。");
         if (!ok) return;
       }
-      const taskDate = lib.currentDraftTask.date || todayDate();
+      const previous = lib.currentDraftTask;
+      const task = buildTodayTask(lib, false);
+      if (!task.taskWordIds.length) { alert("没有可听写的单词，已保留原任务。"); return; }
       stopAutoPlay();
-      lib.currentDraftTask = null;
-      const task = buildTodayTask(lib);
-      task.date = taskDate;
+      task.date = previous.date || todayDate();
+      lib.currentDraftTask = task;
+      if (!saveData()) { lib.currentDraftTask = previous; return; }
       dictationIndex = 0;
       todaySummary = null;
-      saveData();
       renderTodayView("player");
     }
 
@@ -3461,18 +3467,22 @@
       }
       const lib = getCurrentLibrary();
       const task = lib.currentDraftTask;
-      if (!task) return;
+      if (!task?.taskWordIds?.length) return;
       const checked = Array.from(document.querySelectorAll("[data-wrong-check]:checked")).map(input => input.value);
       const record = createDailyRecord(lib, task, checked, "normal");
-      const summary = updateWordStatsFromRecord(lib, record);
+      // 只复制本场会改动的词。写入失败时保留旧进度、勾选和同步状态。
+      const previous = data;
+      const affected = new Set([...record.taskWordIds, ...record.postponedReviewWordIds]);
+      const next = { ...lib, words: lib.words.map(word => affected.has(word.id) ? { ...word } : word),
+        dailyRecords: [...lib.dailyRecords], currentDraftTask: null, updatedAt: nowIso() };
+      const summary = updateWordStatsFromRecord(next, record);
       summary.recordId = record.recordId;
-      lib.dailyRecords.push(record);
-      lib.currentDraftTask = null;
-      lib.updatedAt = new Date().toISOString();
+      next.dailyRecords.push(record);
+      data = { ...previous, libraries: previous.libraries.map(item => item === lib ? next : item) };
+      if (!saveData()) { data = previous; return; }
       todaySummary = summary;
       dictationIndex = 0;
       stopAutoPlay();
-      saveData();
       renderTodayView("summary");
       if (window.cloudSync && typeof window.cloudSync.autoUploadAfterDictation === "function") {
         window.cloudSync.autoUploadAfterDictation();
@@ -3555,6 +3565,8 @@
         recordId: uid("rec"),
         dayNumber: Number(task.dayNumber),
         date: task.date || todayDate(),
+        calendarReview: task.calendarReview === true,
+        reviewDelayDays: Number(lib.settings.reviewDelayDays || 15),
         taskWordIds: uniqueWordIds(task.taskWordIds),
         dictationNumbers: Object.fromEntries(uniqueWordIds(task.taskWordIds).map((id, index) => [id, index + 1])),
         newWordIds: uniqueWordIds(task.newWordIds),
@@ -3580,6 +3592,7 @@
 
     function clearWrongReview(word, completedCount = Number(word.wrongReviewCompletedCount || 0)) {
       word.wrongReviewDueDay = null;
+      word.reviewAnchorDay = null;
       word.delayedReviewDay = null;
       word.delayedReviewPostponed = false;
       word.delayedReviewCompleted = true;
@@ -3587,9 +3600,11 @@
       word.wrongReviewCompletedCount = completedCount;
     }
 
-    function scheduleWrongReview(word, fromDay, lib, completedCount = 0) {
-      const dueDay = Number(fromDay) + Number(lib.settings.reviewDelayDays || 15);
+    function scheduleWrongReview(word, record, lib, completedCount = 0) {
+      const fromDay = record.dayNumber;
+      const dueDay = Number(fromDay) + Number(record.reviewDelayDays || lib.settings.reviewDelayDays || 15);
       word.wrongReviewDueDay = dueDay;
+      word.reviewAnchorDay = Number(fromDay);
       word.delayedReviewDay = dueDay;
       word.delayedReviewCompleted = false;
       word.delayedReviewPostponed = false;
@@ -3641,7 +3656,10 @@
         // 答对不能顶掉还没到期的正式复查，答错也不算"到期复查写错"（不标顽固）。
         // 除了记录里的 supplementReviewWordIds，还按"当天是否真的到期"判断——云端不同步补充名单，
         // 从云端恢复的记录重算时也要得到同样结果。错词池里的词（含手动加入的）不受影响。
-        const formallyDue = scheduledReviewBeforeRecord && dueDayBeforeRecord <= Number(record.dayNumber);
+        // 新任务锁定出题时的正式复查来源，历史任务仍按原规则回放。
+        const formallyDue = scheduledReviewBeforeRecord && (record.calendarReview
+          ? record.sourceMap?.[id]?.includes("review")
+          : dueDayBeforeRecord <= Number(record.dayNumber));
         const isSupplementPractice = delayedSet.has(id)
           && !pendingBefore.has(id)
           && !recordedPendingSet.has(id)
@@ -3669,17 +3687,17 @@
             word.correctStreakInWrongPool = 0;
             word.lastExitedWrongPoolDay = Number(record.dayNumber);
             if (isReviewAttempt) {
-              completeWrongReviewSuccess(word, record.dayNumber, lib);
+              completeWrongReviewSuccess(word, record, lib);
             } else if (word.skipDelayedReviewSchedule) {
               clearWrongReview(word, 0);
               word.skipDelayedReviewSchedule = false;
             } else {
-              scheduleWrongReview(word, record.dayNumber, lib, 0);
+              scheduleWrongReview(word, record, lib, 0);
             }
             movedOut.push(id);
           }
         } else if (isReviewAttempt) {
-          completeWrongReviewSuccess(word, record.dayNumber, lib);
+          completeWrongReviewSuccess(word, record, lib);
           if (recordedPendingSet.has(id)) movedOut.push(id);
         }
         applyWrongFlags(word);
@@ -3709,11 +3727,11 @@
       };
     }
 
-    function completeWrongReviewSuccess(word, dayNumber, lib) {
+    function completeWrongReviewSuccess(word, record, lib) {
       const completedCount = Number(word.wrongReviewCompletedCount || 0) + 1;
       word.manualReviewPracticePending = false;
       if (Number(word.wrongCount || 0) >= 2 && completedCount < 2) {
-        scheduleWrongReview(word, dayNumber, lib, completedCount);
+        scheduleWrongReview(word, record, lib, completedCount);
       } else {
         clearWrongReview(word, completedCount);
       }
@@ -3841,7 +3859,7 @@
         : Math.max(0, Number(customNewCount || 0));
       const limited = applyDailyLimit(
         getPendingWrongWords(stateBefore),
-        getDueDelayedReviewWords(dayNumber, stateBefore),
+        getDueDelayedReviewWords(dayNumber, stateBefore, reviewCalendar(stateBefore, null)),
         getUnlearnedWords(stateBefore),
         plannedNewCount,
         stateBefore.settings
@@ -4448,13 +4466,37 @@
       });
     }
 
+    function sessionHeading(title, task, mode, meta) {
+      const date = escapeHtml(task?.date || todayDate());
+      return `<div class="session-heading span-12">
+        <div><h2>${title}</h2><div class="small muted">${meta}</div></div>
+        <div class="session-options">
+          ${mode === "mark" ? '<button id="backToPlayerBtn" class="ghost">返回播放</button>' : ""}
+          ${task ? '<button class="ghost" id="exportTodayTaskBtn">导出听写纸</button>' : ""}
+          <details class="session-details"><summary>${task ? "更多" : date}</summary>
+            <div class="session-options-panel">
+              <label>记录日期<input id="taskDateInput" type="date" value="${date}"></label>
+              ${task ? '<button class="ghost" id="regenerateTaskBtn">重新生成本场</button>' : ""}
+            </div>
+          </details>
+        </div>
+      </div>`;
+    }
+
+    function taskBreakdown(counts, supplement) {
+      return `<div class="task-breakdown">
+        <span>新词 <b>${counts.new}</b></span><span>纠错 <b>${counts.wrong}</b></span>
+        <span>到期 <b>${counts.review - supplement}</b></span><span>补练 <b>${supplement}</b></span>
+      </div>`;
+    }
+
     function renderCombinedTodayView(mode = null) {
       const app = document.getElementById("app");
       if (todaySummary?.combined) {
         const summary = todaySummary;
         const wrongCount = summary.checked.length;
         const total = summary.task.taskWordIds.length;
-        app.innerHTML = `<div class="grid">
+        app.innerHTML = `<div class="grid session-grid result-sheet">
           <section class="card span-12"><h2>多词库听写总结</h2>
             <div class="success">本场 ${total} 个词，正确 ${total - wrongCount} 个，错误 ${wrongCount} 个。已分别保存到各词库。</div>
             <div id="autoCloudUploadStatus" class="notice small" aria-live="polite">本场已保存到本机，正在检查云端登录状态...</div>
@@ -4493,15 +4535,23 @@
       }
       const lib = getDictationLibrary();
       const changedLibraries = task ? getChangedCombinedLibraries(task) : [];
-      app.innerHTML = `<div class="grid">
-        <section class="card span-12"><h2>多词库听写</h2>
-          <p>${libraries.length ? libraries.map(item => escapeHtml(item.libraryName)).join(" + ") : "请在学习计划中勾选词库"}</p>
-          <label>本次记录日期 <input id="taskDateInput" type="date" value="${escapeHtml(task?.date || todayDate())}"></label>
-          ${task ? '<button class="secondary" id="exportTodayTaskBtn">导出合并听写纸</button><button class="secondary" id="regenerateTaskBtn">按当前设置重新生成</button>' : ""}
-          ${task && activeMode === "mark" ? '<button class="secondary" id="backToCombinedPlayerBtn">返回播放</button>' : ""}
+      const supplement = preview.supplementReviewWordIds.filter(id =>
+        !preview.pendingWrongWordIds.includes(id) && !preview.sourceMap[id]?.includes("review")).length;
+      const title = task ? "合并听写" : "多词库听写";
+      const meta = libraries.length ? libraries.length + " 个词库 · 去重后 " + counts.total + " 词" : "请在学习计划中勾选词库";
+      app.innerHTML = `<div class="grid session-grid">
+        ${sessionHeading(title, task, activeMode, meta)}
+        <div class="span-12 session-warning">
           ${changedLibraries.length ? '<div class="notice">生成本场之后，' + changedLibraries.map(name => "“" + escapeHtml(name) + "”").join("、") + ' 的错词池或单词有变化，本场还是旧名单。<button class="secondary" id="refreshCombinedTaskBtn">按最新错词池更新本场</button><br><span class="small muted">已勾选的错词会保留；不更新也可以直接提交，新变化会算到下一场。</span></div>' : ""}
-        </section>
-        <section class="card span-12"><h3>${task ? "本场任务" : "任务预览"}</h3>
+        </div>
+        ${task ? (activeMode === "mark" ? renderMarkWrongPanel(lib, task) : renderPlayerPanel(lib, task)) : ""}
+        <section class="card span-12 session-plan">
+          <div class="row between">
+            ${taskBreakdown(counts, supplement)}
+            ${!task ? `<button id="startDictationBtn" ${overflow || !counts.total ? "disabled" : ""}>开始合并听写</button>` : ""}
+          </div>
+          ${overflow ? '<div class="notice">' + escapeHtml(combinedOverflowMessage(preview)) + '</div>' : ""}
+          <details ${task ? "" : "open"}><summary>各词库安排</summary>
           ${preview.parts.map(part => {
             const c = getTaskCategoryCounts(part.task);
             const partLib = data.libraries.find(item => item.libraryId === part.libraryId);
@@ -4510,11 +4560,8 @@
             if ((part.task.postponedReviewWordIds || []).length) hints.push("另有 " + part.task.postponedReviewWordIds.length + " 个到期复查超过当天复查数，顺延到后续");
             return `<p><strong>${escapeHtml(part.libraryName)}</strong> · Day ${part.task.dayNumber}：新词 ${c.new} · 错词池 ${c.wrong} · 复查 ${c.review}（自动补充 ${(part.task.supplementReviewWordIds || []).length}） · 共 ${c.total} 个${c.total ? "" : "，本次不推进 Day"}${hints.length ? '<br><span class="small muted">' + escapeHtml(hints.join("；")) + "</span>" : ""}</p>`;
           }).join("")}
-          <div class="notice">合并去重后：新词 ${counts.new} · 错词池 ${counts.wrong} · 错词复查 ${counts.review} · <strong>合计 ${counts.total} 个</strong>。${preview.parts.reduce((sum, part) => sum + part.task.taskWordIds.length, 0) > counts.total ? "跨库重复英文只听写一次。" : ""}</div>
-          ${overflow ? '<div class="notice">' + escapeHtml(combinedOverflowMessage(preview)) + '</div>' : ""}
-          ${!task ? `<button id="startDictationBtn" ${overflow || !counts.total ? "disabled" : ""}>生成 / 开始合并听写</button>` : ""}
+          </details>
         </section>
-        ${task ? (activeMode === "mark" ? renderMarkWrongPanel(lib, task) : renderPlayerPanel(lib, task)) : ""}
         ${task && activeMode !== "mark" && task.parts.length > 1 ? '<p class="small muted span-12">合并听写的语速、声音和显示答案设置沿用“' + escapeHtml(task.parts[0].libraryName) + '”的设置，在这里修改也会保存到“' + escapeHtml(task.parts[0].libraryName) + '”。</p>' : ""}
         ${renderStudyPlanSection(getCurrentLibrary(), activeMode)}
       </div>`;
@@ -4525,32 +4572,43 @@
         document.getElementById("regenerateTaskBtn").onclick = () => regenerateTodayTaskFromSettings();
         const refreshButton = document.getElementById("refreshCombinedTaskBtn");
         if (refreshButton) refreshButton.onclick = () => applyCombinedRefresh();
-        const backButton = document.getElementById("backToCombinedPlayerBtn");
+        const backButton = document.getElementById("backToPlayerBtn");
         if (backButton) backButton.onclick = () => renderTodayView("player");
         bindPlayerEvents(lib, task);
         bindSubmitEvents();
       } else if (document.getElementById("startDictationBtn")) {
+        bindTaskDateInput(lib, null);
         document.getElementById("startDictationBtn").onclick = startDictation;
       }
     }
 
+    let renderedStudyDate = null;
+
+    function refreshStudyDate() {
+      if (renderedStudyDate === todayDate() || todaySummary || data.combinedDraftTask) return;
+      if (viewName === "wrong") renderWrongBook();
+      if (viewName !== "today") return;
+      const libs = getStudyLibraries();
+      if (libs.length === 1 && libs[0].currentDraftTask?.taskWordIds?.length) return;
+      renderTodayView();
+    }
+
     function renderTodayView(mode = null) {
+      renderedStudyDate = todayDate();
       if (data.combinedDraftTask || todaySummary?.combined || getStudyLibraries().length !== 1) {
         renderCombinedTodayView(mode);
         return;
       }
       const lib = getCurrentLibrary();
       const app = document.getElementById("app");
-      const task = lib.currentDraftTask;
+      const task = lib.currentDraftTask?.taskWordIds?.length ? lib.currentDraftTask : null;
       const activeMode = mode || (todaySummary ? "summary" : task ? task.mode || "player" : "intro");
       if (task) { task.mode = activeMode; saveData(); }
       if (task && activeMode === "player") {
         dictationIndex = Math.min(Number(task.currentIndex || 0), Math.max(0, task.taskWordIds.length - 1));
       }
       const dayNumber = task?.dayNumber || getNextDayNumber(lib);
-      const pendingCount = getPendingWrongWords(lib).length;
-      const dueCount = getDueDelayedReviewWords(dayNumber, lib).length;
-      const learned = lib.words.filter(word => word.firstLearnDay != null).length;
+
 
       if (activeMode === "summary" && todaySummary) {
         app.innerHTML = renderSummary(lib, todaySummary);
@@ -4573,71 +4631,22 @@
         return;
       }
 
-      const categoryCounts = task ? getTaskCategoryCounts(task) : null;
-
-      app.innerHTML = `
-        <div class="grid">
-          <section class="card span-12 today-page-header">
-            <div class="row between">
-              <div class="today-heading-block">
-                <h2>今日听写</h2>
-                <div class="small muted">${escapeHtml(lib.libraryName)} · 下一次完成后记为 Day ${dayNumber}</div>
-              </div>
-              <div class="today-header-controls">
-                <label class="today-date-field">本次记录日期
-                  <input id="taskDateInput" type="date" value="${escapeHtml(task?.date || todayDate())}">
-                  <span class="small muted">可手动修改</span>
-                </label>
-                ${task ? '<button class="secondary" id="exportTodayTaskBtn">导出听写纸</button>' : ''}
-                ${task ? '<button class="secondary" id="regenerateTaskBtn">按当前设置重新生成今日任务</button>' : ''}
-                <button id="buildTaskBtn">${task ? "继续今日听写" : "生成/开始今日听写"}</button>
-              </div>
-            </div>
-          </section>
-
-          ${categoryCounts ? `
-          <section class="card span-12 today-combined-bar">
-            <div class="today-combined-inner">
-              <div class="today-primary-stats">
-                <div class="stat"><div class="small muted">今日总词数</div><div class="num">${categoryCounts.total}</div></div>
-                <div class="stat"><div class="small muted">今日新词</div><div class="num">${categoryCounts.new}</div></div>
-                <div class="stat"><div class="small muted">今日错词复习</div><div class="num">${categoryCounts.wrong}</div></div>
-                <div class="stat"><div class="small muted">今日错词复查</div><div class="num">${categoryCounts.review}</div></div>
-              </div>
-              <div class="today-divider"></div>
-              <div class="today-secondary-stats">
-                <div class="stat"><div class="small muted">当前学习 Day</div><div class="num">${dayNumber}</div></div>
-                <div class="stat"><div class="small muted">已学 / 总数</div><div class="num">${learned} / ${lib.words.length}</div></div>
-                <div class="stat"><div class="small muted">当前错词池</div><div class="num">${pendingCount}</div></div>
-              </div>
-            </div>
-            <div class="today-mobile-summary">
-              <strong>今日 ${categoryCounts.total} 个</strong>
-              <span>新词 ${categoryCounts.new} · 错词复习 ${categoryCounts.wrong}${categoryCounts.review > 0 ? " · 错词复查 " + categoryCounts.review : ""}</span>
-              <small>Day ${dayNumber} · 已学 ${learned} / ${lib.words.length} · 错词池 ${pendingCount}</small>
-            </div>
-          </section>
-          ` : `
-          <section class="card span-12 secondary-bar">
-            <div class="stats">
-              <div class="stat"><div class="small muted">当前学习 Day</div><div class="num">${dayNumber}</div></div>
-              <div class="stat"><div class="small muted">已学 / 总数</div><div class="num">${learned} / ${lib.words.length}</div></div>
-              <div class="stat"><div class="small muted">当前错词池</div><div class="num">${pendingCount}</div></div>
-            </div>
-          </section>
-          `}
-
-          ${task ? renderTaskPanel(lib, task, activeMode) : renderNoTaskPanel(lib)}
-          ${renderStudyPlanSection(lib, activeMode)}
-        </div>
-      `;
-
+      const preview = task ? null : getTodayTaskPreviewCounts(lib);
+      const learned = task ? "" : " · 已学 " + lib.words.filter(word => word.firstLearnDay != null).length + " / " + lib.words.length;
+      const meta = escapeHtml(lib.libraryName) + " · Day " + dayNumber + learned;
+      app.innerHTML = `<div class="grid session-grid">
+        ${sessionHeading("今日听写", task, activeMode, meta)}
+        ${task ? renderTaskPanel(lib, task, activeMode) : renderNoTaskPanel(lib, preview)}
+        ${renderStudyPlanSection(lib, activeMode)}
+      </div>`;
       bindStudyPlanEvents(activeMode);
-      document.getElementById("buildTaskBtn").onclick = () => startDictation();
+      const buildButton = document.getElementById("buildTaskBtn");
+      if (buildButton) buildButton.onclick = startDictation;
+      const backButton = document.getElementById("backToPlayerBtn");
+      if (backButton) backButton.onclick = () => renderTodayView("player");
       const regenerateButton = document.getElementById("regenerateTaskBtn");
       if (regenerateButton) regenerateButton.onclick = () => regenerateTodayTaskFromSettings();
-      const startButton = document.getElementById("startDictationBtn");
-      if (startButton) startButton.onclick = () => startDictation();
+
       bindTaskDateInput(lib, task);
       const exportTodayButton = document.getElementById("exportTodayTaskBtn");
       if (exportTodayButton) exportTodayButton.onclick = () => exportDictationPaperXlsx(lib, task);
@@ -4647,8 +4656,12 @@
 
     function bindTaskDateInput(lib, task) {
       const input = document.getElementById("taskDateInput");
-      if (!input || !task) return;
+      if (!input) return;
       input.onchange = () => {
+        if (!task) {
+          input.closest("details").querySelector("summary").textContent = input.value || todayDate();
+          return;
+        }
         task.date = input.value || todayDate();
         lib.currentDraftTask = task;
         saveData();
@@ -4672,7 +4685,7 @@
 
     function isStudyPlanOpen(activeMode) {
       if (studyPlanOpen !== null) return studyPlanOpen;
-      return activeMode === "intro" || activeMode === "summary";
+      return activeMode === "intro" && !getStudyLibraries().length;
     }
 
     function isDictationStarted(task, activeMode) {
@@ -4731,7 +4744,7 @@
               </label>
             </div>
             <div class="small muted" style="margin-top:8px">
-              当天新词数只控制每天新释放的新词；当天错词复查数是每天复查的目标数量。开启自动补充后，真正到期的词不足时，会优先补入最近将到期和最久未复查的历史错词。
+              优先安排错词和到期复查，再安排新词。自动补练只使用剩余名额。复查按自然日计算，旧记录缺少日期时沿用学习 Day。
             </div>
             <div class="notice small">${started
               ? "今日任务已经开始答题，修改后会先询问是否按新计划重新生成。"
@@ -4801,27 +4814,28 @@
       });
     }
 
-    function renderNoTaskPanel(lib) {
+    function renderNoTaskPanel(lib, previewCounts = getTodayTaskPreviewCounts(lib)) {
       if (!lib.words.length) {
         return '<section class="card span-12"><div class="empty">当前词库还没有单词。请先到词库导入。</div></section>';
       }
-      const dayNumber = getNextDayNumber(lib);
-      const previewCounts = getTodayTaskPreviewCounts(lib);
-      return `
-        <section class="card span-12">
-          <div class="stack">
-            <div class="notice small">点击开始后会生成今日任务。任务生成后会保留在浏览器中，只有提交错词结果才算完成这一天。</div>
-            <div>新单词：<span class="strong">${previewCounts.new}</span> 个。</div>
-            <div>错词池：<span class="strong">${previewCounts.wrong}</span> 个。</div>
-            <div>错词复查：<span class="strong">${previewCounts.review}</span> 个${previewCounts.supplement > 0 ? "（其中自动补充 " + previewCounts.supplement + " 个）" : ""}。</div>
-            <div>合计：<span class="strong">${previewCounts.total}</span> 个。</div>
-            <div class="notice small">提醒：一天不超过 <span class="strong">${DAILY_MAX_WORDS}</span> 个词。</div>
-            ${previewCounts.postponedReview > 0 ? '<div class="small muted">另有 ' + previewCounts.postponedReview + ' 个到期复习单词超过当天到期复查数，已顺延到后续。</div>' : ''}
-            ${lib.settings.pauseNewWords ? '<div class="notice">当前已暂停新词，今日只安排错词和到期错词复查。</div>' : ''}
-            <button id="startDictationBtn">生成/开始今日听写</button>
-          </div>
-        </section>
-      `;
+      if (!previewCounts.total) {
+        const date = previewCounts.nextDate;
+        const hint = !date ? "可查看学习计划或追加新词。" : date > todayDate()
+          ? "下次复查日期为 " + date + "。" : "已有到期词，请检查学习计划中的复查数量。";
+        return '<section class="card span-12"><div class="empty">当前没有安排听写。' + hint + '</div></section>';
+      }
+      const tips = [];
+      if (previewCounts.deferredWrongCount) tips.push("另有 " + previewCounts.deferredWrongCount + " 个错词将在下一场优先安排");
+      if (previewCounts.postponedReview) tips.push(previewCounts.postponedReview + " 个到期词顺延");
+      if (lib.settings.pauseNewWords) tips.push("已暂停新词");
+      return `<section class="card span-12 session-plan">
+        <div class="row between">
+          <div><div class="session-total">本场 <strong>${previewCounts.total}</strong> 词</div>
+          ${taskBreakdown(previewCounts, previewCounts.supplement)}</div>
+          <button id="buildTaskBtn">开始听写</button>
+        </div>
+        ${tips.length ? '<div class="small muted">' + tips.join(" · ") + '</div>' : ""}
+      </section>`;
     }
 
     function getTaskCategoryCounts(task) {
@@ -4844,23 +4858,15 @@
     }
 
     function renderTaskPanel(lib, task, mode) {
-      const categoryCounts = getTaskCategoryCounts(task);
-      const dueActual = categoryCounts.review;
+      const counts = getTaskCategoryCounts(task);
       const notices = [];
-      if (lib.settings.pauseNewWords) notices.push("当前已暂停新词，今日只安排错词复习和错词复查。");
-      if (task.postponedReviewWordIds.length) {
-        notices.push("有 " + task.postponedReviewWordIds.length + " 个到期错词复查超过当天到期复查数，已顺延到后续。");
-      }
-      if ((task.supplementReviewWordIds || []).length) {
-        notices.push("今天真正到期的复查数量不足，已自动补充 " + task.supplementReviewWordIds.length + " 个历史错词作为复查练习。");
-      }
-
-      const noticePanel = notices.length ? `
-        <section class="card span-12">
-          ${notices.map(text => '<div class="notice small">' + escapeHtml(text) + '</div>').join("")}
-        </section>
-      ` : "";
-      return noticePanel + (mode === "mark" ? renderMarkWrongPanel(lib, task) : renderPlayerPanel(lib, task));
+      if (task.deferredWrongCount) notices.push("保留错词 " + task.deferredWrongCount);
+      if (task.postponedReviewWordIds?.length) notices.push("顺延复查 " + task.postponedReviewWordIds.length);
+      const panel = mode === "mark" ? renderMarkWrongPanel(lib, task) : renderPlayerPanel(lib, task);
+      return panel + `<div class="span-12 session-meta">
+        ${taskBreakdown(counts, task.supplementReviewWordIds?.length || 0)}
+        <span>${notices.join(" · ")}</span>
+      </div>`;
     }
 
     function renderPlayerPanel(lib, task) {
@@ -4871,14 +4877,18 @@
         return '<section class="card span-12"><div class="empty">今天没有需要听写的单词。可以休息，或到词库追加新词。</div></section>';
       }
       return `
-        <section class="card span-12">
+        <section class="card span-12 player-card">
           <div class="player">
-            <div class="player-progress-area">
-              <div class="progress-big">第 ${dictationIndex + 1} / ${total} 个</div>
-              ${currentWord?.libraryNames?.length ? '<div class="small muted">' + libraryTagHtml(currentWord) + '</div>' : ""}
-              <button id="goMarkBtn" class="player-go-mark-btn">全部播放完成，进入标记错误</button>
+            <div class="row between">
+              <div class="progress-big" aria-live="polite">第 ${dictationIndex + 1} / ${total} 个</div>
+              <button class="ghost player-settings-toggle" id="togglePlayerSettingsBtn" type="button" aria-expanded="false" aria-controls="playerSettingsBlock">语速与声音</button>
             </div>
-            <button class="ghost player-settings-toggle" id="togglePlayerSettingsBtn" type="button">语速与声音</button>
+            <progress aria-label="本场进度" value="${dictationIndex + 1}" max="${total}"></progress>
+            <div class="row player-actions">
+              <button class="ghost" id="prevWordBtn" ${dictationIndex <= 0 ? "disabled" : ""}>上一词</button>
+              <button id="playCurrentBtn"><span aria-hidden="true">▶</span> 播放 / 重听</button>
+              <button class="ghost" id="nextWordBtn">${dictationIndex >= total - 1 ? "去核对" : "下一词"}</button>
+            </div>
             <div class="player-settings-block" id="playerSettingsBlock">
               <div class="split player-audio-settings">
                 <label class="player-rate-control">语速：<span id="playerSpeechRateText">${Number(lib.settings.speechRate || 0.9).toFixed(1)}x</span>
@@ -4890,17 +4900,7 @@
                 </div>
               </div>
             </div>
-            <div class="stack" style="width:min(680px, 100%)">
-              <div class="row answer-toggle-row">
-                <button class="${lib.settings.showAnswerEnglish ? "secondary" : "ghost"}" id="toggleEnglishBtn">${lib.settings.showAnswerEnglish ? "隐藏英文" : "显示英文"}</button>
-                <button class="${lib.settings.showAnswerMeaning ? "secondary" : "ghost"}" id="toggleMeaningBtn">${lib.settings.showAnswerMeaning ? "隐藏中文释义" : "显示中文释义"}</button>
-              </div>
-              <div id="answerRevealBox" class="answer-grid">${renderAnswerRevealHtml(currentWord, lib)}</div>
-            </div>
-            <div class="row player-actions">
-              <button id="playCurrentBtn">播放 / 再听一遍</button>
-              <button class="ghost" id="prevWordBtn" ${dictationIndex <= 0 ? "disabled" : ""}>上一个</button>
-              <button class="ghost" id="nextWordBtn">${dictationIndex >= total - 1 ? "完成播放" : "下一个"}</button>
+            <div class="player-secondary">
               <div class="auto-play-control">
                 <button class="auto-play-toggle ${autoTimer ? "is-active" : "secondary"}" id="autoPlayBtn">${autoTimer ? "自动播放中" : "自动播放"}</button>
                 <div class="auto-play-menu" id="autoPlayIntervalMenu" hidden>
@@ -4915,8 +4915,19 @@
                   <button class="auto-play-menu-start" id="startAutoPlayMenuBtn" type="button">开始自动播放</button>
                 </div>
               </div>
+            <div class="player-answers">
+              <div class="row answer-toggle-row">
+                <button class="${lib.settings.showAnswerEnglish ? "secondary" : "ghost"}" id="toggleEnglishBtn">${lib.settings.showAnswerEnglish ? "隐藏英文" : "显示英文"}</button>
+                <button class="${lib.settings.showAnswerMeaning ? "secondary" : "ghost"}" id="toggleMeaningBtn">${lib.settings.showAnswerMeaning ? "隐藏中文释义" : "显示中文释义"}</button>
+              </div>
+              <div id="answerRevealBox" class="answer-grid">${renderAnswerRevealHtml(currentWord, lib)}</div>
             </div>
-            <div class="small muted">键盘左箭头：上一个并播放；右箭头：下一个并播放。</div>
+            </div>
+            <div class="row between player-foot">
+              <span class="small muted">原编号 ${escapeHtml(originalNumbers(currentWord, task))} ${libraryTagHtml(currentWord)}</span>
+              <span class="small muted keyboard-hint">← 上一词　→ 下一词</span>
+              <button type="button" class="ghost" id="goMarkBtn">纸笔核对 →</button>
+            </div>
           </div>
         </section>
       `;
@@ -4930,42 +4941,38 @@
       if (lib.settings.showAnswerMeaning) {
         pieces.push('<div class="notice"><span class="strong">中文释义：</span>' + escapeHtml(word?.meaning || "无") + libraryTagHtml(word) + '</div>');
       }
-      return pieces.join("") || '<div class="small muted" style="grid-column:1 / -1">默认隐藏答案。打开开关后，下一词也会保持显示。</div>';
+      return pieces.join("") || '<div class="small muted" style="grid-column:1 / -1">显示设置会沿用到下一词</div>';
     }
 
     function renderMarkWrongPanel(lib, task) {
       return `
-        <section class="card span-12">
+        <section class="card span-12 mark-sheet">
           <div class="row between">
-            <div>
-              <h3>统一标记错误</h3>
-              <div class="small muted">只勾选写错的单词。未勾选默认本次写对。</div>
-            </div>
-            <div class="row">
-              <span class="small muted" id="submitWrongCountHint">将提交 0 个错词，本次按全对记录。</span>
-              <button id="submitResultBtn">提交今日结果</button>
-            </div>
+            <h3>核对 ${task.taskWordIds.length} 词</h3>
+            <span class="small muted">只勾错词，未勾选按正确记录</span>
           </div>
-          <div id="selectedWrongSummary" class="notice small" style="margin-top:12px">当前未勾选错词。提交后本次将按全对记录。</div>
-          <div class="table-wrap page-scroll-table" style="margin-top:12px">
+          ${task.parts ? '<div class="small muted">' + escapeHtml(libraryLegend(task)) + '</div>' : ""}
+          <div class="mark-list">
             <table>
               <thead>
                 <tr>
                   <th>错</th>
-                  <th>#</th>
+                  <th>题号</th>
+                  <th>原编号</th>
                   <th>英文</th>
                   <th>中文释义</th>
                   <th>来源</th>
                 </tr>
               </thead>
               <tbody>
-                ${task.taskWordIds.map(id => {
+                ${task.taskWordIds.map((id, i) => {
                   const word = getWordById(lib, id);
                   const sources = task.sourceMap[id] || ["new"];
                   return `
                     <tr>
-                      <td><input type="checkbox" data-wrong-check value="${escapeHtml(id)}" ${(task.checkedWrongWordIds || []).includes(id) ? "checked" : ""}></td>
-                      <td>${word ? word.index + 1 : "-"}</td>
+                      <td><input type="checkbox" data-wrong-check value="${escapeHtml(id)}" ${(task.checkedWrongWordIds || []).includes(id) ? "checked" : ""} aria-label="第 ${i+1} 题 ${escapeHtml(word?.word || id)} 写错"></td>
+                      <td>${i + 1}</td>
+                      <td class="original-number">${escapeHtml(originalNumbers(word, task))}</td>
                       <td class="word-cell">${escapeHtml(word?.word || id)}</td>
                       <td>${escapeHtml(word?.meaning || "")}${libraryTagHtml(word)}</td>
                       <td>${sourceTagHtml(sources)}</td>
@@ -4974,6 +4981,10 @@
                 }).join("")}
               </tbody>
             </table>
+          </div>
+          <div class="mark-submit">
+            <div id="selectedWrongSummary" class="small muted"></div>
+            <button id="submitResultBtn">提交结果</button>
           </div>
         </section>
       `;
@@ -5041,6 +5052,7 @@
       if (playerSettingsToggle && playerSettingsBlock) {
         playerSettingsToggle.onclick = () => {
           const isOpen = playerSettingsBlock.classList.toggle("is-open");
+          playerSettingsToggle.setAttribute("aria-expanded", String(isOpen));
           playerSettingsToggle.textContent = isOpen ? "收起语速与声音" : "语速与声音";
         };
       }
@@ -5096,9 +5108,12 @@
     function bindSubmitEvents() {
       const submitButton = document.getElementById("submitResultBtn");
       if (submitButton) submitButton.onclick = async () => {
-        const ok = await requestAppConfirmation(data.combinedDraftTask
-          ? "确定提交本场结果吗？本次有出题的词库将分别计入各自的一个学习 Day。"
-          : "确定提交今日结果吗？提交后会计入一个学习 Day。");
+        const total = getDictationLibrary().currentDraftTask.taskWordIds.length;
+        const wrong = document.querySelectorAll("[data-wrong-check]:checked").length;
+        const confirmResult = wrong ? "共 " + total + " 词，已勾选 " + wrong + " 个错词。" : "未勾选错词，" + total + " 词将全部记为正确。";
+        const ok = await requestAppConfirmation(confirmResult + (data.combinedDraftTask
+          ? "本场出题的词库将各计入一个学习 Day，确定提交吗？"
+          : "本次将计入一个学习 Day，确定提交吗？"));
         if (ok) submitTodayResult();
       };
       const wrongChecks = document.querySelectorAll("[data-wrong-check]");
@@ -5111,7 +5126,12 @@
           }
           renderSelectedWrongSummary(lib);
         };
-        wrongChecks.forEach(input => input.addEventListener("change", update));
+        wrongChecks.forEach(input => {
+          input.addEventListener("change", update);
+          input.closest("tr").onclick = event => {
+            if (event.target !== input && !window.getSelection()?.toString()) input.click();
+          };
+        });
         update();
       }
     }
@@ -5119,19 +5139,17 @@
     function renderSelectedWrongSummary(lib) {
       const selected = Array.from(document.querySelectorAll("[data-wrong-check]:checked")).map(input => input.value);
       const summary = document.getElementById("selectedWrongSummary");
-      const hint = document.getElementById("submitWrongCountHint");
-      if (!summary && !hint) return;
+      if (!summary) return;
       if (!selected.length) {
-        if (summary) summary.textContent = "当前未勾选错词。提交后本次将按全对记录。";
-        if (hint) hint.textContent = "将提交 0 个错词，本次按全对记录。";
+        summary.textContent = "错词 0 个 · 将按全对记录";
         return;
       }
+      const order = new Map(lib.currentDraftTask.taskWordIds.map((id, i) => [id, i + 1]));
       const details = selected.map(id => {
         const word = getWordById(lib, id);
-        return getWordOriginalNo(word, word?.index || 0) + " " + (word?.word || id);
+        return order.get(id) + " " + (word?.word || id);
       });
-      if (summary) summary.textContent = "已勾选 " + selected.length + " 个错词：" + details.join("、");
-      if (hint) hint.textContent = "将提交 " + selected.length + " 个错词。";
+      summary.textContent = "错词 " + selected.length + " 个 · " + details.join("、");
     }
 
     function setAutoPlayButtonState(isActive) {
@@ -5203,7 +5221,7 @@
     function playAdjacentFromKeyboard(direction) {
       const lib = getDictationLibrary();
       const task = lib?.currentDraftTask;
-      if (viewName !== "today" || todaySummary || !task || !task.taskWordIds?.length) return;
+      if (viewName !== "today" || todaySummary || task?.mode === "mark" || !task?.taskWordIds?.length) return;
       const nextIndex = dictationIndex + direction;
       if (nextIndex < 0) return;
       if (nextIndex >= task.taskWordIds.length) {
@@ -5228,38 +5246,29 @@
       const wordList = ids => ids.length
         ? ids.map(id => escapeHtml(getWordById(lib, id)?.word || id)).join("、")
         : "无";
-      return `
-        <div class="grid">
-          <section class="card span-12">
-            <h2>今日总结 · Day ${summary.dayNumber}</h2>
-            <div class="success">已保存今日听写结果。</div>
-            <div class="notice small" id="autoCloudUploadStatus" style="margin-top:10px" aria-live="polite">本次听写已保存到本机，正在检查云端登录状态...</div>
-          </section>
-          <section class="card span-12">
-            <div class="stats">
-              <div class="stat"><div class="small muted">今日总词数</div><div class="num">${summary.total}</div></div>
-              <div class="stat"><div class="small muted">正确数量</div><div class="num">${summary.correct}</div></div>
-              <div class="stat"><div class="small muted">错误数量</div><div class="num">${summary.wrong}</div></div>
-              <div class="stat"><div class="small muted">正确率</div><div class="num">${summary.rate}%</div></div>
-              <div class="stat"><div class="small muted">当前错词池</div><div class="num">${summary.currentWrongCount}</div></div>
-              <div class="stat"><div class="small muted">重点错词</div><div class="num">${summary.focusCount}</div></div>
-              <div class="stat"><div class="small muted">顽固错词</div><div class="num">${summary.stubbornCount}</div></div>
-              <div class="stat"><div class="small muted">已学 / 总数</div><div class="num">${summary.learnedCount} / ${summary.totalWords}</div></div>
+      return `<div class="grid session-grid result-sheet">
+        <section class="card span-12">
+          <div class="row between">
+            <div><h2>听写完成 · Day ${summary.dayNumber}</h2>
+              <div>答对 ${summary.correct} / ${summary.total} 词　错 ${summary.wrong} 词</div>
             </div>
-          </section>
-          <section class="card span-12">
-            <div class="stack">
-              <div><span class="strong">本日新增错词：</span>${wordList(summary.newWrong)}</div>
-              <div><span class="strong">本日继续错误的旧错词：</span>${wordList(summary.continuedWrong)}</div>
-              <div><span class="strong">本日改对并移出错词池：</span>${wordList(summary.movedOut)}</div>
-              <div><span class="strong">下一次预计学习 Day：</span>${getNextDayNumber(lib)}</div>
-              ${renderLatestResultWrongWords(lib, summary)}
-              <button class="secondary" id="exportSummaryWrongBtn">导出今日错词（JPG）</button>
-              <button id="newTaskAfterSummary">返回今日听写</button>
-            </div>
-          </section>
-        </div>
-      `;
+            <span class="result-rate">${summary.rate}%</span>
+          </div>
+          <div class="small muted" id="autoCloudUploadStatus" aria-live="polite">已保存到本机，正在检查同步状态…</div>
+          ${summary.wrong ? renderLatestResultWrongWords(lib, summary) : ""}
+          <details class="small">
+            <summary>错词池 ${summary.currentWrongCount} · 本次移出 ${summary.movedOut.length} · 已学 ${summary.learnedCount} / ${summary.totalWords}</summary>
+            <p>新增错词　${wordList(summary.newWrong)}</p>
+            <p>仍然写错　${wordList(summary.continuedWrong)}</p>
+            <p>移出错词池　${wordList(summary.movedOut)}</p>
+            <p>重点 ${summary.focusCount} · 顽固 ${summary.stubbornCount} · 下次 Day ${getNextDayNumber(lib)}</p>
+          </details>
+          <div class="row between result-actions">
+            ${summary.wrong ? '<button class="secondary" id="exportSummaryWrongBtn">导出错词 JPG</button>' : ""}
+            <button id="newTaskAfterSummary">返回今日听写</button>
+          </div>
+        </section>
+      </div>`;
     }
 
     function renderLatestResultWrongWords(lib, summary) {
@@ -5278,10 +5287,11 @@
           <h3>本次错词</h3>
           <div class="table-wrap">
             <table>
-              <thead><tr><th>英文</th><th>中文释义</th><th>来源</th><th>累计错误次数</th></tr></thead>
+              <thead><tr><th>题号</th><th>英文</th><th>释义</th><th>来源</th><th>累计</th></tr></thead>
               <tbody>
                 ${details.map(item => `
                   <tr>
+                    <td>${escapeHtml(item.dictationNo)}</td>
                     <td class="word-cell">${escapeHtml(item.entryText)}</td>
                     <td>${escapeHtml(item.meaning)}</td>
                     <td>${escapeHtml(item.sourceLabel)}</td>
@@ -5315,12 +5325,16 @@
     }
 
     function renderWrongBook() {
+      renderedStudyDate = todayDate();
       const { merged, study, libraries } = getWrongBookLibraries();
       const lib = getCurrentLibrary();
       const filter = document.getElementById("wrongFilter")?.value || "pending";
       const sort = document.getElementById("wrongSort")?.value || "count";
       // 合并查看：把各词库的错词放在一起，每个词带上所属词库（只做展示用的浅拷贝，修改仍然写回原词库）。
       const libOf = word => word.wrongBookLib || lib;
+      const calendars = new Map(libraries.map(item => [item, reviewCalendar(item)]));
+      const days = new Map(libraries.map(item => [item, getNextDayNumber(item)]));
+      const remaining = word => calendars.get(libOf(word)).remaining(word, days.get(libOf(word)));
       const allWrongWords = libraries.flatMap((source, libraryOrder) => source.words
         .filter(word => word.wrongCount > 0 || word.isPendingWrong)
         .map(word => merged
@@ -5330,7 +5344,7 @@
         pending: allWrongWords.filter(word => word.isPendingWrong).length,
         all: allWrongWords.length,
         scheduled: allWrongWords.filter(word => !word.isPendingWrong && getWrongReviewDueDay(word) != null).length,
-        due: allWrongWords.filter(word => !word.isPendingWrong && isWrongReviewDue(word, libOf(word))).length,
+        due: allWrongWords.filter(word => !word.isPendingWrong && remaining(word) <= 0).length,
         focus: allWrongWords.filter(word => word.isFocus).length,
         stubborn: allWrongWords.filter(word => word.isStubborn).length
       };
@@ -5345,14 +5359,14 @@
       let words = allWrongWords.slice();
       if (filter === "pending") words = words.filter(word => word.isPendingWrong);
       if (filter === "scheduled") words = words.filter(word => !word.isPendingWrong && getWrongReviewDueDay(word) != null);
-      if (filter === "due") words = words.filter(word => !word.isPendingWrong && isWrongReviewDue(word, libOf(word)));
+      if (filter === "due") words = words.filter(word => !word.isPendingWrong && remaining(word) <= 0);
       if (filter === "focus") words = words.filter(word => word.isFocus);
       if (filter === "stubborn") words = words.filter(word => word.isStubborn);
       words.sort((a, b) => {
         if (sort === "word") return String(a.word || "").localeCompare(String(b.word || ""));
         if (sort === "index") return (a.wrongBookOrder || 0) - (b.wrongBookOrder || 0) || a.index - b.index;
         if (sort === "first") return (a.firstLearnDay || 999999) - (b.firstLearnDay || 999999);
-        if (sort === "review") return (getWrongReviewDueDay(a) ?? 999999) - (getWrongReviewDueDay(b) ?? 999999);
+        if (sort === "review") return remaining(a) - remaining(b);
         if (sort === "date") return String(b.lastWrongDate || "").localeCompare(String(a.lastWrongDate || ""));
         return (b.wrongCount || 0) - (a.wrongCount || 0);
       });
@@ -5393,7 +5407,7 @@
                 <label>排序
                   <select id="wrongSort">
                     <option value="count">按错误次数从高到低</option>
-                    <option value="review">按复查 Day 从近到远</option>
+                    <option value="review">按复查时间从近到远</option>
                     <option value="date">按最近错误日期从近到远</option>
                     <option value="first">按第一次学习 Day</option>
                     <option value="word">按英文</option>
@@ -5411,7 +5425,7 @@
           </section>
           <section class="card span-12">
             ${renderWrongBulkToolbar(words)}
-            ${renderWrongTable(lib, words, merged)}
+            ${renderWrongTable(lib, words, merged, calendars)}
           </section>
         </div>
       `;
@@ -5453,11 +5467,6 @@
       return dueDay == null || !Number.isFinite(Number(dueDay)) ? null : Number(dueDay);
     }
 
-    function isWrongReviewDue(word, lib) {
-      const dueDay = getWrongReviewDueDay(word);
-      return dueDay != null && dueDay <= getNextDayNumber(lib);
-    }
-
     function renderWrongBulkToolbar(words) {
       const visibleIds = new Set(words.map(wrongBookKey));
       const selectedVisibleCount = Array.from(selectedWrongBookWordIds).filter(id => visibleIds.has(id)).length;
@@ -5475,7 +5484,7 @@
       `;
     }
 
-    function renderWrongTable(lib, words, merged = false) {
+    function renderWrongTable(lib, words, merged, calendars) {
       if (!words.length) return '<div class="empty">当前筛选下没有错词。</div>';
       return `
         <div class="table-wrap table-card-layout">
@@ -5505,7 +5514,7 @@
                     ${word.isStubborn ? '<span class="tag wrong">顽固</span>' : ''}
                   </td>
                   <td data-label="首次学习">${word.firstLearnDay == null ? "-" : "Day " + word.firstLearnDay}</td>
-                  <td data-label="错词复查">${renderReviewStatus(word)}</td>
+                  <td data-label="错词复查">${renderReviewStatus(word, calendars.get(word.wrongBookLib || lib))}</td>
                   <td data-label="" class="actions-cell">
                     <div class="row">
                       <button class="secondary" data-toggle-pending="${escapeHtml(wrongBookKey(word))}" title="移出错词池后，这个词不再每天强制复习，但历史错误次数仍保留。">${word.isPendingWrong ? "移出错词池" : "加入错词池"}</button>
@@ -5520,14 +5529,14 @@
       `;
     }
 
-    function renderReviewStatus(word) {
+    function renderReviewStatus(word, calendar) {
       if (word.firstLearnDay == null) return "-";
       if (word.isPendingWrong) return '<span class="tag wrong">错词池中</span>';
       const dueDay = word.wrongReviewDueDay ?? word.delayedReviewDay;
       if (dueDay == null) return word.delayedReviewCompleted ? '<span class="tag ok">已完成</span>' : '<span class="tag">未安排</span>';
       if (word.delayedReviewPostponed) return '<span class="tag review">已顺延到期</span>';
       const stage = Math.max(1, Number(word.wrongReviewStage || 1));
-      return '<span class="tag review">第 ' + stage + ' 次 · Day ' + dueDay + '</span>';
+      return '<span class="tag review">第 ' + stage + ' 次 · ' + (calendar.label(word) || 'Day ' + dueDay) + '</span>';
     }
 
     function bindWrongActions(visibleWords = []) {
@@ -5872,7 +5881,7 @@
         newIds = lib.words.filter(word => word.index + 1 >= start && word.index + 1 <= end).map(word => word.id);
       }
       const pendingIds = getPendingWrongWords(stateBefore).map(word => word.id);
-      const dueIds = getDueDelayedReviewWords(dayNumber, stateBefore).map(word => word.id);
+      const dueIds = getDueDelayedReviewWords(dayNumber, stateBefore, reviewCalendar(stateBefore, null)).map(word => word.id);
       const taskIds = Array.from(new Set([...pendingIds, ...dueIds, ...newIds]));
       const sourceMap = {};
       pendingIds.forEach(id => sourceMap[id] = [...(sourceMap[id] || []), "wrong"]);
@@ -6193,7 +6202,7 @@
                 <th>正确率</th>
                 <th>新词</th>
                 <th>错词复习</th>
-                <th>到期错词复查</th>
+                <th>复查合计（含补练）</th>
                 <th>操作</th>
               </tr>
             </thead>
@@ -6215,7 +6224,7 @@
                     <td data-label="正确率">${rate}%</td>
                     <td data-label="新词">${counts.new}</td>
                     <td data-label="错词复习">${counts.wrong}</td>
-                    <td data-label="到期复查">${counts.review}</td>
+                    <td data-label="复查合计">${counts.review}${record.supplementReviewWordIds?.length ? "（含补练 " + record.supplementReviewWordIds.length + "）" : ""}</td>
                     <td data-label=""><button class="secondary" data-export-record-wrong="${escapeHtml(record.recordId)}">导出错词（JPG）</button></td>
                   </tr>
                 `;
@@ -6640,7 +6649,8 @@
     }
 
     function setupDictationPaperSheet(sheet, title, rowsPerColumn, dateStr) {
-      const widths = [5.2, 13, 26, 17.5, 5.2, 13, 26, 17.5];
+      const half = [4.8, 8, 12, 25, 17];
+      const widths = [...half, ...half];
       const dataRowHeight = getDictationDataRowHeight(rowsPerColumn);
       const finalRow = 3 + rowsPerColumn;
       sheet.columns = widths.map(width => ({ width }));
@@ -6652,7 +6662,7 @@
         fitToHeight: 1,
         horizontalCentered: true,
         verticalCentered: false,
-        printArea: "A1:H" + finalRow,
+        printArea: "A1:J" + finalRow,
         margins: {
           left: 0.35,
           right: 0.35,
@@ -6662,31 +6672,32 @@
           footer: 0.2
         }
       };
-      sheet.mergeCells("A1:H1");
+      sheet.mergeCells("A1:J1");
       sheet.getCell("A1").value = title;
       sheet.getCell("A1").font = { name: "SimSun", size: 20, bold: true };
       sheet.getCell("A1").alignment = { horizontal: "center", vertical: "middle" };
       sheet.getRow(1).height = 28;
-      sheet.mergeCells("A2:H2");
+      sheet.mergeCells("A2:J2");
       sheet.getCell("A2").value = dateStr || "";
       sheet.getCell("A2").font = { name: "SimSun", size: 13 };
       sheet.getCell("A2").alignment = { horizontal: "center", vertical: "middle" };
       sheet.getRow(2).height = 18;
       sheet.getRow(3).height = rowsPerColumn >= 30 ? 34 : 38;
 
-      const headers = ["原序号", "中文", "英文", "订错", "原序号", "中文", "英文", "订错"];
+      const headings = ["题号", "原编号", "中文", "英文", "订错"];
+      const headers = [...headings, ...headings];
       headers.forEach((value, index) => {
         sheet.getCell(3, index + 1).value = value;
       });
-      for (let col = 1; col <= 8; col += 1) {
+      for (let col = 1; col <= 10; col += 1) {
         const cell = sheet.getCell(3, col);
-        cell.font = { name: "SimSun", size: col === 1 || col === 5 ? 10 : 11, bold: true };
+        cell.font = { name: "SimSun", size: (col - 1) % 5 < 2 ? 10 : 11, bold: true };
         cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
         cell.border = excelThinBorder();
       }
       for (let rowIndex = 4; rowIndex <= finalRow; rowIndex += 1) {
         sheet.getRow(rowIndex).height = dataRowHeight;
-        for (let col = 1; col <= 8; col += 1) {
+        for (let col = 1; col <= 10; col += 1) {
           const cell = sheet.getCell(rowIndex, col);
           cell.border = excelThinBorder();
           cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
@@ -6700,19 +6711,24 @@
       return kind === "correction" ? correctionLine : englishLine;
     }
 
-    function fillDictationPaperWord(sheet, rowIndex, startCol, word, rowsPerColumn) {
+    function fillDictationPaperWord(sheet, rowIndex, startCol, word, rowsPerColumn, number, originals) {
       const fontSize = getDictationFontSize(rowsPerColumn);
       const lineFontSize = getDictationLineFontSize(rowsPerColumn);
       const noCell = sheet.getCell(rowIndex, startCol);
-      const meaningCell = sheet.getCell(rowIndex, startCol + 1);
-      const englishLineCell = sheet.getCell(rowIndex, startCol + 2);
-      const correctionLineCell = sheet.getCell(rowIndex, startCol + 3);
-      noCell.value = getWordOriginalNo(word, word?.index || 0);
+      const originalCell = sheet.getCell(rowIndex, startCol + 1);
+      const meaningCell = sheet.getCell(rowIndex, startCol + 2);
+      const englishLineCell = sheet.getCell(rowIndex, startCol + 3);
+      const correctionLineCell = sheet.getCell(rowIndex, startCol + 4);
+      noCell.value = number;
+      originalCell.value = originals;
+      originalCell.font = { name: "Arial", size: 10, color: { argb: "FF475569" } };
+      originalCell.alignment = { horizontal: "center", vertical: "middle", shrinkToFit: true };
+      originalCell.border = excelThinBorder();
       meaningCell.value = word?.meaning || "";
       englishLineCell.value = getDictationLineText("english");
       correctionLineCell.value = getDictationLineText("correction");
 
-      noCell.font = { name: "SimSun", size: fontSize };
+      noCell.font = { name: "Arial", size: fontSize, bold: true };
       meaningCell.font = { name: "SimSun", size: fontSize, bold: true };
       [englishLineCell, correctionLineCell].forEach(cell => {
         cell.font = { name: "SimSun", size: lineFontSize, color: { argb: "FFD9D9D9" } };
@@ -6741,15 +6757,16 @@
         return;
       }
       const rowsPerColumn = Math.ceil(ids.length / 2);
-      const title = "今日听写（" + (lib.libraryName || "词库") + "）";
+      const title = task.parts ? "多词库听写" : "今日听写（" + (lib.libraryName || "词库") + "）";
       const sheet = workbook.addWorksheet(safeSheetName("听写纸"));
-      setupDictationPaperSheet(sheet, title, rowsPerColumn, exportDate);
+      setupDictationPaperSheet(sheet, title, rowsPerColumn, [exportDate, libraryLegend(task)].filter(Boolean).join("　"));
+      sheet.getCell("A2").alignment.shrinkToFit = true;
       ids.forEach((id, index) => {
         const word = getWordById(lib, id);
         const isRightColumn = index >= rowsPerColumn;
         const rowIndex = 4 + (isRightColumn ? index - rowsPerColumn : index);
-        const startCol = isRightColumn ? 5 : 1;
-        fillDictationPaperWord(sheet, rowIndex, startCol, word, rowsPerColumn);
+        const startCol = isRightColumn ? 6 : 1;
+        fillDictationPaperWord(sheet, rowIndex, startCol, word, rowsPerColumn, index + 1, originalNumbers(word, task));
       });
       await downloadWorkbook(workbook, "听写纸-" + (task.parts ? "多词库" : "Day" + task.dayNumber) + "-" + exportDate + ".xlsx");
     }
@@ -6999,10 +7016,12 @@
       window.cloudSync?.checkAppVersionAndReloadIfStale?.();
     });
     window.addEventListener("pageshow", () => {
+      refreshStudyDate();
       window.cloudSync?.checkAppVersionAndReloadIfStale?.();
     });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
+        refreshStudyDate();
         if (window.cloudSync?.autoSyncCloudToLocalIfNewer) {
           window.cloudSync.autoSyncCloudToLocalIfNewer();
         }

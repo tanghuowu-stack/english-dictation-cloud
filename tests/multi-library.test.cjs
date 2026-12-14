@@ -16,7 +16,7 @@ function app() {
   env.window = env;
   vm.runInContext(source, env);
   const api = vm.runInContext(`({
-    makeWord, buildTodayTask, planCombinedTask, getStudyLibraries, getDictationLibrary,
+    makeWord, buildTodayTask, planCombinedTask, getStudyLibraries, getDictationLibrary, submitTodayResult,
     getTaskCategoryCounts, saveCombinedResult, saveData, loadData, getNextDayNumber,
     getSupplementReviewWords, getDueDelayedReviewWords, renderStudyPlanSection,
     renderMarkWrongPanel, renderPlayerPanel, renderAnswerRevealHtml, exportDictationPaperXlsx, startDictation,
@@ -205,6 +205,45 @@ test('storage failure preserves all library progress and combined draft for retr
   assert.equal(JSON.stringify(api.getData()), before);
 });
 
+test('single save failure preserves draft, marks and progress; retry uploads once', () => {
+  const { api, env, library, setup } = app();
+  const [lib] = setup([library('A', ['a','b'])]);
+  const draft = api.buildTodayTask(lib);
+  draft.checkedWrongWordIds = ['b'];
+  env.document.querySelectorAll = () => [{ value: 'b' }];
+  let uploads = 0;
+  env.cloudSync = { autoUploadAfterDictation: () => uploads++ };
+  api.stubRender();
+  const before = JSON.stringify(api.getData());
+  const write = env.localStorage.setItem;
+  env.localStorage.setItem = () => { throw new Error('quota'); };
+  env.console = { error() {} };
+  api.submitTodayResult();
+  assert.equal(JSON.stringify(api.getData()), before);
+  assert.equal(uploads, 0);
+  env.localStorage.setItem = write;
+  api.submitTodayResult();
+  api.submitTodayResult();
+  assert.equal(uploads, 1);
+  assert.equal(api.getData().libraries[0].dailyRecords.length, 1);
+  assert.equal(api.getData().libraries[0].words[1].wrongCount, 1);
+});
+
+test('no empty draft or empty result, including an old empty draft', () => {
+  const { api, library, setup } = app();
+  const [lib] = setup([library('A',['x'],1,{pauseNewWords:true})]);
+  api.stubRender();
+  const empty = api.buildTodayTask(lib);
+  api.startDictation();
+  assert.equal(lib.currentDraftTask,null);
+  lib.currentDraftTask = empty;
+  api.submitTodayResult();
+  assert.equal(lib.dailyRecords.length,0);
+  lib.settings.pauseNewWords = false;
+  api.startDictation();
+  assert.deepEqual(plain(lib.currentDraftTask.taskWordIds),['x']);
+});
+
 test('single-library tasks still use original IDs and independent settings', () => {
   const { api, library, setup } = app();
   const [lib] = setup([library('A', ['a', 'b'], 6, { dailyTargetWords: 1 })]);
@@ -323,31 +362,34 @@ test('combined sequence numbers follow play order on mark panel, player and prin
   api.stubExcel(ExcelJS, async (_, name) => { filename = name; });
   await api.exportDictationPaperXlsx(lib, task);
   const cells = sheets[0].cells;
-  // 打印纸左栏 3 行，从第 4 行开始：序号用本场顺序，中文只印纯释义。
+  // 左右两栏都按本场顺序，原编号前缀对应词库。
   assert.deepEqual([4, 5].map(row => cells.get(row + ',1').value), [1, 2]);
-  assert.deepEqual([4, 5].map(row => cells.get(row + ',2').value), ['A释义1', 'B释义0']);
-  assert.equal(cells.get('4,5').value, 3);
-  assert.equal(cells.get('4,6').value, 'A释义0');
+  assert.deepEqual([4, 5].map(row => cells.get(row + ',2').value), ['A2', 'B1']);
+  assert.deepEqual([4, 5].map(row => cells.get(row + ',3').value), ['A释义1', 'B释义0']);
+  assert.equal(cells.get('4,6').value, 3);
+  assert.equal(cells.get('4,8').value, 'A释义0');
   assert.match(filename, /听写纸-多词库-/);
 });
 
-test('single-library mark panel and paper keep original numbers without library tags', async () => {
+test('single-library mark panel and paper show both numbers in shuffled order', async () => {
   const { api, library, setup } = app();
   const [lib] = setup([library('A', ['a', 'b', 'c'], 1, { dailyTargetWords: 3 })]);
   lib.words[0].originalNo = 101;
   lib.words[1].originalNo = 102;
   lib.words[2].originalNo = 103;
   const task = api.buildTodayTask(lib);
+  task.taskWordIds = ['c', 'a', 'b'];
   const mark = api.renderMarkWrongPanel(lib, task);
   assert.doesNotMatch(mark, /library-tag|所属词库/);
-  assert.match(mark, /<td>1<\/td>\s*<td class="word-cell">a<\/td>\s*<td>A释义0<\/td>/);
+  assert.match(mark, /<td>1<\/td>\s*<td class="original-number">103<\/td>\s*<td class="word-cell">c<\/td>/);
   lib.settings.showAnswerMeaning = true;
   assert.doesNotMatch(api.renderAnswerRevealHtml(lib.words[0], lib), /library-tag/);
   const { ExcelJS, sheets } = fakeExcel();
   api.stubExcel(ExcelJS, async () => {});
   await api.exportDictationPaperXlsx(lib, task);
-  assert.equal(sheets[0].cells.get('4,1').value, 101);
-  assert.equal(sheets[0].cells.get('4,2').value, 'A释义0');
+  assert.equal(sheets[0].cells.get('4,1').value, 1);
+  assert.equal(sheets[0].cells.get('4,2').value, '103');
+  assert.equal(sheets[0].cells.get('4,3').value, 'A释义2');
 });
 
 function captureWrongImages(env) {
@@ -861,4 +903,114 @@ test('libraries saved under the old review rule are recomputed once so cancelled
   assert.equal(lib.words[0].wrongReviewDueDay, 17);
   api.migrateWrongReviewRule(lib); // 只迁移一次，之后不再重算
   assert.equal(lib.words[0].wrongReviewDueDay, 17);
+});
+
+test('calendar review unblocks a finished library, survives date corrections and replays as formal', () => {
+  const { api, env, library, setup } = app();
+  const [lib] = setup([library('A', ['w'])]);
+  const today = date => vm.runInContext('todayDate = () => "' + date + '"', env);
+  function submit(wrong) {
+    const task = api.buildTodayTask(lib, false);
+    const record = api.createDailyRecord(lib, task, wrong);
+    api.updateWordStatsFromRecord(lib, record);
+    lib.dailyRecords.push(record);
+    return task;
+  }
+  today('2026-12-28');
+  submit(['w']);
+  submit([]);
+  assert.equal(api.buildTodayTask(lib, false).taskWordIds.length, 0);
+  assert.equal(vm.runInContext('getTodayTaskPreviewCounts().nextDate',env), '2027-01-12');
+  lib.dailyRecords[1].date = '2026-12-29';
+  assert.equal(vm.runInContext('getTodayTaskPreviewCounts().nextDate',env), '2027-01-13');
+  today('2027-01-04');
+  assert.equal(api.buildTodayTask(lib, false).taskWordIds.length, 0);
+  today('2027-01-05');
+  assert.deepEqual(plain(submit([]).supplementReviewWordIds), ['w']);
+  today('2027-01-13');
+  assert.deepEqual(plain(submit([]).sourceMap.w), ['review']);
+  assert.equal(lib.words[0].wrongReviewDueDay,null);
+  lib.settings.reviewDelayDays = 30;
+  api.recalculateLibraryState(lib, {silent:true});
+  assert.equal(lib.words[0].wrongReviewDueDay,null);
+  assert.equal(lib.words[0].wrongReviewCompletedCount,1);
+});
+
+test('legacy exit date schedules a multi-library formal review even without advancing Day', () => {
+  const { api, env, library, setup } = app();
+  const libs = setup([library('A',['w']),library('B',['w'])]);
+  libs[0].dailyRecords = reviewHistory().slice(0,2);
+  api.recalculateLibraryState(libs[0],{silent:true});
+  delete libs[0].words[0].reviewAnchorDay;
+  vm.runInContext('todayDate = () => "2026-02-01"',env);
+  const task = api.planCombinedTask(libs);
+  assert.equal(task.taskWordIds.length,1);
+  api.getData().combinedDraftTask = task;
+  api.saveCombinedResult(task,task.taskWordIds);
+  const [a,b] = api.getData().libraries;
+  assert.equal(a.words[0].isStubborn,true);
+  assert.equal(b.words[0].isStubborn,false);
+  assert.equal(a.dailyRecords.at(-1).dayNumber,3);
+});
+
+test('many sessions on the same date cannot accelerate either review interval', () => {
+  const { api, env, library, setup } = app();
+  const [lib] = setup([library('A',['w'])]);
+  lib.dailyRecords = reviewHistory().slice(0,2);
+  api.recalculateLibraryState(lib,{silent:true});
+  lib.dailyRecords.push({dayNumber:20,date:'2026-01-02',taskWordIds:[]});
+  vm.runInContext('todayDate = () => "2026-01-02"',env);
+  assert.equal(api.buildTodayTask(lib,false).taskWordIds.length,0);
+  lib.dailyRecords[1].date = '';
+  assert.deepEqual(plain(api.buildTodayTask(lib,false).sourceMap.w),['review']);
+});
+
+test('supplements fill unused places after new words', () => {
+  const { api, library, setup } = app();
+  const [lib] = setup([library('A',Array.from({length:70},(_,i)=>'x'+i),21,{dailyTargetWords:30,dailyReviewWords:30})]);
+  lib.words.slice(0,40).forEach((w,i)=>Object.assign(w,{firstLearnDay:1,wrongCount:1,isPendingWrong:i<10,lastExitedWrongPoolDay:7}));
+  const task = api.buildTodayTask(lib,false);
+  assert.deepEqual(plain(api.getTaskCategoryCounts(task)),{total:60,new:30,review:20,wrong:10});
+  assert.equal(task.supplementReviewWordIds.length,20);
+});
+
+test('single library defers excess pending words and rotates even when every answer is wrong', () => {
+  const { api, library, setup } = app();
+  const [lib] = setup([library('A',Array.from({length:61},(_,i)=>'x'+i),3)]);
+  lib.words.forEach(w=>Object.assign(w,{firstLearnDay:1,wrongCount:1,isPendingWrong:true,lastWrongDay:2,manualReviewPracticePending:true}));
+  const task = api.buildTodayTask(lib,false);
+  assert.equal(task.taskWordIds.length,60);
+  assert.equal(task.deferredWrongCount,1);
+  assert.ok(!task.taskWordIds.includes('x60'));
+  const record = api.createDailyRecord(lib,task,task.taskWordIds);
+  api.updateWordStatsFromRecord(lib, record);
+  lib.dailyRecords.push(record);
+  const next = api.buildTodayTask(lib,false);
+  assert.ok(next.taskWordIds.includes('x60'));
+  assert.equal(next.taskWordIds.length,60);
+  assert.ok(lib.words.every(w=>w.isPendingWrong));
+});
+
+test('60-question paper keeps both source IDs for duplicates, including legacy drafts', async () => {
+  const { api, library, setup } = app();
+  const libs = setup([library('A',Array.from({length:30},(_,i)=>'w'+i),1,{dailyTargetWords:30}),
+    library('B',['w0',...Array.from({length:30},(_,i)=>'b'+i)],1,{dailyTargetWords:31})]);
+  libs[0].words[0].originalNo=205;
+  libs[1].words[0].originalNo=43;
+  const task=api.planCombinedTask(libs);
+  api.getData().combinedDraftTask=task;
+  const { ExcelJS, sheets }=fakeExcel();
+  api.stubExcel(ExcelJS,async()=>{});
+  for(const legacy of [false,true]){
+    if(legacy) task.entries.forEach(e=>e.references.forEach(r=>delete r.originalNo));
+    const lib=api.getDictationLibrary();
+    assert.match(api.renderMarkWrongPanel(lib,task),/A205 \/ B43/);
+    await api.exportDictationPaperXlsx(lib,task);
+    const sheet=sheets.at(-1);
+    assert.equal(sheet.pageSetup.printArea,'A1:J33');
+    assert.equal(sheet.cells.get('4,2').value,'A205 / B43');
+    assert.equal(sheet.cells.get('33,6').value,60);
+    assert.equal(sheet.cells.get('33,7').value,'B31');
+    assert.match(sheet.cells.get('A2').value,/A · A.*B · B/);
+  }
 });
