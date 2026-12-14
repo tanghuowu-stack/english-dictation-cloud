@@ -16,6 +16,7 @@ function app() {
   env.window = env;
   vm.runInContext(source, env);
   const api = vm.runInContext(`({
+    nextCalendarDate, defaultTaskDate, getTodayTaskPreviewCounts,
     createRetryRound, startAutoPlay, stopAutoPlay, updateLibrarySettings,
     sessionMetrics, listPage, listView, matchWord, accuracyText,
     makeWord, buildTodayTask, planCombinedTask, getStudyLibraries, getDictationLibrary, submitTodayResult,
@@ -56,6 +57,48 @@ function app() {
   return { api, env, storage, library, setup };
 }
 const plain = value => JSON.parse(JSON.stringify(value));
+
+test('record date advances one local calendar day on each click across leap day and year boundaries', () => {
+  const { api } = app();
+  const leap = api.nextCalendarDate('2028-02-28');
+  assert.equal(leap, '2028-02-29');
+  assert.equal(api.nextCalendarDate(leap), '2028-03-01');
+  assert.equal(api.nextCalendarDate('2026-12-31'), '2027-01-01');
+});
+
+test('a completed session today defaults to tomorrow for participating selections, without moving drafts', () => {
+  const { api, env, library, setup } = app();
+  vm.runInContext('todayDate = () => "2026-12-31"', env);
+  const [a,b] = setup([library('A',['a','apple']), library('B',['b'])]);
+  const draft = api.buildTodayTask(a);
+  assert.equal(api.defaultTaskDate([a,b]), '2026-12-31');
+  b.dailyRecords.push({date:'2026-12-31', dayNumber:1, taskWordIds:['b'],source:'normal'});
+  assert.equal(api.defaultTaskDate([a,b]), '2027-01-01');
+  assert.equal(api.defaultTaskDate([a]), '2026-12-31');
+  assert.equal(api.getCombinedPreview([a,b]).date,'2027-01-01');
+  assert.equal(draft.date,'2026-12-31');
+  vm.runInContext('todayDate = () => "2027-01-01"', env);
+  assert.equal(api.defaultTaskDate([a,b]), '2027-01-01');
+  assert.equal(api.buildTodayTask(a).date,'2026-12-31');
+});
+
+test('preview and start use the selected date for formal reviews in single and combined sessions', () => {
+  const { api, env, library, setup } = app();
+  vm.runInContext('todayDate = () => "2026-01-16"', env);
+  const [a,b] = setup([library('A',['w'],1,{autoFillReviewWords:false}),library('B',['b'])]);
+  a.dailyRecords = reviewHistory().slice(0,2);
+  api.recalculateLibraryState(a,{silent:true});
+  assert.equal(api.getTodayTaskPreviewCounts(a).total,0);
+  assert.equal(api.getTodayTaskPreviewCounts(a,'2026-01-17').review,1);
+  assert.equal(api.getCombinedPreview([a,b],'2026-01-16').entries.length,1);
+  assert.equal(api.getCombinedPreview([a,b],'2026-01-17').entries.length,2);
+  api.getData().studyLibraryIds=['A'];
+  env.document.getElementById = id => id === 'taskDateInput' ? {value:'2026-01-17'} : null;
+  api.stubRender();
+  api.startDictation();
+  assert.equal(a.currentDraftTask.date,'2026-01-17');
+  assert.deepEqual(plain(a.currentDraftTask.sourceMap.w),['review']);
+});
 
 test('extra practice only repeats missed words and never touches the original task or storage', () => {
   const {api, library, setup, storage} = app();

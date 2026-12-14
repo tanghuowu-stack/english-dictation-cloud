@@ -1483,8 +1483,11 @@
       min-height: 36px; padding: 6px 11px; font-size: 14px; font-weight: 500;
     }
     .session-details summary { border: 1px solid var(--color-border); background: white; border-radius: 7px; cursor: pointer; }
-    .session-options-panel { position: absolute; right: 0; z-index: 25; top: calc(100% + 5px); width: 210px;
+    .session-options-panel { position: absolute; right: 0; z-index: 25; top: calc(100% + 5px); width: min(258px, calc(100vw - 32px));
       background: white; padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; box-shadow: 0 6px 20px #183e3920; display: grid; gap: 10px; }
+    .session-date-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px; }
+    .session-date-row input { min-width: 0; padding-inline: 7px; }
+    .session-date-row #nextTaskDateBtn { justify-content: center; }
     .session-warning:not(:has(.notice)) { display: none; }
     .result-sheet .result-rate { font-size: 26px; font-weight: 700; color: var(--color-primary-dark); }
     .result-sheet h3 { margin: 0; }
@@ -1581,6 +1584,8 @@
       .session-options button, .session-details summary { font-size: 13px; padding: 6px 9px; }
       .session-details { position: static; }
       .session-heading { position: relative; }
+      .session-heading:has(.session-details[open]) { margin-bottom: 76px; }
+      .session-heading:has(.session-details[open] #regenerateTaskBtn) { margin-bottom: 130px; }
       .session-options-panel { right: 0; }
       .session-heading h2 { font-size: 18px; }
       .task-breakdown { gap: 4px 12px; font-size: 13px; }
@@ -2721,6 +2726,30 @@
       return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === date ? ms / 86400000 : null;
     }
 
+    function nextCalendarDate(date) {
+      const day = calendarDay(date) ?? calendarDay(todayDate());
+      return new Date((day + 1) * 86400000).toISOString().slice(0, 10);
+    }
+
+    // 手选日期只用于当前预览。切换词库、跨日或完成听写后重新取默认值。
+    let previewDateChoice = null;
+    function previewDateKey(libraries) {
+      return JSON.stringify([todayDate(), ...libraries.map(lib => [lib.libraryId, lib.dailyRecords.length])]);
+    }
+
+    function defaultTaskDate(libraries) {
+      const today = todayDate();
+      const completed = libraries.some(lib => lib.dailyRecords.some(record =>
+        record.date === today && record.taskWordIds?.length &&
+        (!record.source || record.source === "normal" || record.source === "cloud-restored")));
+      return completed ? nextCalendarDate(today) : today;
+    }
+
+    function previewTaskDate(libraries) {
+      if (previewDateChoice?.key === previewDateKey(libraries)) return previewDateChoice.date;
+      return defaultTaskDate(libraries);
+    }
+
     function reviewCalendar(lib, date = todayDate(), trackAttempts = false) {
       const now = calendarDay(date);
       const dates = new Map();
@@ -2860,13 +2889,13 @@
       };
     }
 
-    function planTodayWords(lib, combined = false) {
+    function planTodayWords(lib, combined = false, date = todayDate()) {
       const dayNumber = getNextDayNumber(lib);
       const plannedNewCount = getPlannedNewWordCount(dayNumber, lib);
       const pendingWrongWords = getPendingWrongWords(lib);
       // 多库仍在去重后校验总量，避免静默截断合并计划。单库超量按上次出题场次轮转。
       const deferred = combined ? 0 : Math.max(0, pendingWrongWords.length - DAILY_MAX_WORDS);
-      const calendar = reviewCalendar(lib, todayDate(), deferred > 0);
+      const calendar = reviewCalendar(lib, date, deferred > 0);
       if (deferred) {
         const last = word => calendar.lastAttempt.get(word.id) || Number(word.lastWrongDay || 0);
         pendingWrongWords.sort((a, b) => last(a) - last(b) || a.index - b.index);
@@ -2889,11 +2918,11 @@
       return { limited, dayNumber, calendar, deferred };
     }
 
-    function buildTodayTask(lib = getCurrentLibrary(), persist = true, combined = false) {
+    function buildTodayTask(lib = getCurrentLibrary(), persist = true, combined = false, date = todayDate()) {
       if (!lib) return null;
       if (persist && lib.currentDraftTask?.taskWordIds?.length) return lib.currentDraftTask;
 
-      const { limited, dayNumber, deferred } = planTodayWords(lib, combined);
+      const { limited, dayNumber, deferred } = planTodayWords(lib, combined, date);
       const sourceMap = {};
 
       function addSource(ids, source) {
@@ -2922,7 +2951,7 @@
         calendarReview: true,
         deferredWrongCount: deferred,
         dayNumber,
-        date: todayDate(),
+        date,
         createdAt: nowIso(),
         currentIndex: 0,
         taskWordIds,
@@ -2966,12 +2995,12 @@
       return pool.length === draftPool.length && pool.every((id, i) => id === draftPool[i]);
     }
 
-    function planCombinedTask(libraries, useDrafts = true) {
+    function planCombinedTask(libraries, useDrafts = true, date = todayDate()) {
       const parts = libraries.map(lib => ({
         libraryId: lib.libraryId,
         libraryName: lib.libraryName,
         poolState: combinedPoolState(lib),
-        task: clone(useDrafts && isDraftStillCurrent(lib, lib.currentDraftTask) ? lib.currentDraftTask : buildTodayTask(lib, false, true))
+        task: clone(useDrafts && isDraftStillCurrent(lib, lib.currentDraftTask) ? lib.currentDraftTask : buildTodayTask(lib, false, true, date))
       }));
       const entries = [];
       const byEnglish = new Map();
@@ -3005,7 +3034,7 @@
         }
       }
       return {
-        taskId: uid("combined"), date: todayDate(), createdAt: nowIso(), currentIndex: 0,
+        taskId: uid("combined"), date, createdAt: nowIso(), currentIndex: 0,
         mode: "player", parts, entries, taskWordIds, sourceMap,
         pendingWrongWordIds: uniqueWordIds(categories.wrong),
         delayedReviewWordIds: uniqueWordIds(categories.review),
@@ -3014,12 +3043,12 @@
       };
     }
 
-    function getCombinedPreview(libraries) {
+    function getCombinedPreview(libraries, date = previewTaskDate(libraries)) {
       const key = simpleHash(JSON.stringify({
-        order: data.studyPlayOrder || "ordered", date: todayDate(),
+        order: data.studyPlayOrder || "ordered", date,
         libs: libraries.map(lib => [lib.libraryId, lib.libraryName, lib.settings, lib.words, lib.dailyRecords, lib.currentDraftTask?.taskId || null])
       }));
-      if (combinedPreviewCache?.key !== key) combinedPreviewCache = { key, task: planCombinedTask(libraries) };
+      if (combinedPreviewCache?.key !== key) combinedPreviewCache = { key, task: planCombinedTask(libraries, true, date) };
       return combinedPreviewCache.task;
     }
 
@@ -3106,7 +3135,7 @@
         data.combinedDraftTask = null;
         return { task: null, added: [], removed: old.entries.map(entry => entry.word) };
       }
-      const task = planCombinedTask(libraries, false);
+      const task = planCombinedTask(libraries, false, old.date || todayDate());
       const keyOf = entry => normalizeWord(entry.word);
       const oldById = new Map(old.entries.map(entry => [entry.id, entry]));
       const newByKey = new Map(task.entries.map(entry => [keyOf(entry), entry]));
@@ -3122,7 +3151,6 @@
       const currentOld = oldById.get(old.taskWordIds[old.currentIndex || 0]);
       const currentNew = currentOld && newByKey.get(keyOf(currentOld));
       task.currentIndex = currentNew ? Math.max(0, task.taskWordIds.indexOf(currentNew.id)) : 0;
-      task.date = old.date;
       task.mode = old.mode || "player";
       const added = task.entries.filter(entry => !oldKeys.has(keyOf(entry))).map(entry => entry.word);
       const removed = old.entries.filter(entry => !newByKey.has(keyOf(entry))).map(entry => entry.word);
@@ -3201,8 +3229,8 @@
       return summaries;
     }
 
-    function getTodayTaskPreviewCounts(lib = getCurrentLibrary()) {
-      const { limited, calendar, deferred } = planTodayWords(lib);
+    function getTodayTaskPreviewCounts(lib = getCurrentLibrary(), date = previewTaskDate([lib])) {
+      const { limited, calendar, deferred } = planTodayWords(lib, false, date);
       const taskSet = new Set(uniqueWordIds([
         ...limited.pendingWrongWordIds,
         ...limited.delayedReviewWordIds,
@@ -3212,6 +3240,7 @@
       const reviewSet = new Set(uniqueWordIds(limited.delayedReviewWordIds).filter(id => taskSet.has(id) && !wrongSet.has(id)));
       const newSet = new Set(uniqueWordIds(limited.newWordIds).filter(id => taskSet.has(id) && !wrongSet.has(id) && !reviewSet.has(id)));
       return {
+        date,
         deferredWrongCount: deferred,
         new: newSet.size,
         wrong: wrongSet.size,
@@ -3379,19 +3408,19 @@
 
     function startDictation() {
       const libraries = getStudyLibraries();
+      const selectedDate = document.getElementById("taskDateInput")?.value || previewTaskDate(libraries);
       if (data.combinedDraftTask || libraries.length > 1) {
         try {
-          const task = data.combinedDraftTask || getCombinedPreview(libraries);
+          const task = data.combinedDraftTask || getCombinedPreview(libraries, selectedDate);
           if (task.taskWordIds.length > DAILY_MAX_WORDS) {
             alert(combinedOverflowMessage(task));
             return;
           }
           if (!task.taskWordIds.length) { alert("所选词库今天没有需要听写的单词。"); return; }
           const previous = data.combinedDraftTask;
-          const previousDate = task.date;
-          task.date = document.getElementById("taskDateInput")?.value || task.date;
           data.combinedDraftTask = task;
-          if (!saveData()) { data.combinedDraftTask = previous; task.date = previousDate; return; }
+          if (!saveData()) { data.combinedDraftTask = previous; return; }
+          previewDateChoice = null;
           combinedPreviewCache = null;
           todaySummary = null;
           dictationIndex = task.currentIndex || 0;
@@ -3407,11 +3436,11 @@
         return;
       }
       const previous = lib.currentDraftTask;
-      const task = previous?.taskWordIds?.length ? { ...previous } : buildTodayTask(lib, false);
+      const task = previous?.taskWordIds?.length ? { ...previous } : buildTodayTask(lib, false, false, selectedDate);
       if (!task.taskWordIds.length) { alert("当前没有可听写的单词。"); return; }
-      task.date = document.getElementById("taskDateInput")?.value || task.date;
       lib.currentDraftTask = task;
       if (!saveData()) { lib.currentDraftTask = previous; return; }
+      previewDateChoice = null;
       dictationIndex = Math.min(Number(task.currentIndex || 0), Math.max(0, task.taskWordIds.length - 1));
       todaySummary = null;
       renderTodayView("player");
@@ -3422,10 +3451,9 @@
         if (!options.skipConfirm && !await requestAppConfirmation("重新生成将清空本场播放进度及错词勾选，确定继续吗？")) return;
         const old = data.combinedDraftTask;
         const libraries = old.parts.map(part => data.libraries.find(lib => lib.libraryId === part.libraryId)).filter(Boolean);
-        const task = planCombinedTask(libraries, false);
+        const task = planCombinedTask(libraries, false, old.date || todayDate());
         if (!task.taskWordIds.length) { alert("没有可听写的单词，已保留原任务。"); return; }
         if (task.taskWordIds.length > DAILY_MAX_WORDS) { alert("合并后超过 60 个词，请先调整学习计划。"); return; }
-        task.date = old.date;
         stopAutoPlay();
         data.combinedDraftTask = task;
         if (!saveData()) { data.combinedDraftTask = old; return; }
@@ -3440,10 +3468,9 @@
         if (!ok) return;
       }
       const previous = lib.currentDraftTask;
-      const task = buildTodayTask(lib, false);
+      const task = buildTodayTask(lib, false, false, previous.date || todayDate());
       if (!task.taskWordIds.length) { alert("没有可听写的单词，已保留原任务。"); return; }
       stopAutoPlay();
-      task.date = previous.date || todayDate();
       lib.currentDraftTask = task;
       if (!saveData()) { lib.currentDraftTask = previous; return; }
       dictationIndex = 0;
@@ -4534,8 +4561,8 @@
       });
     }
 
-    function sessionHeading(title, task, mode, meta) {
-      const date = escapeHtml(task?.date || todayDate());
+    function sessionHeading(title, task, mode, meta, previewDate) {
+      const date = escapeHtml(task?.date || previewDate || todayDate());
       return `<div class="session-heading span-12">
         <div><h2>${title}</h2><div class="small muted">${meta}</div></div>
         <div class="session-options">
@@ -4543,7 +4570,10 @@
           ${task ? '<button class="ghost" id="exportTodayTaskBtn">导出听写纸</button>' : ""}
           <details class="session-details"><summary>${task ? "更多" : date}</summary>
             <div class="session-options-panel">
-              <label>记录日期<input id="taskDateInput" type="date" value="${date}"></label>
+              <div class="session-date-row">
+                <input id="taskDateInput" aria-label="记录日期" type="date" value="${date}">
+                <button id="nextTaskDateBtn" type="button" class="secondary" title="从当前日期往后一天">明天</button>
+              </div>
               ${task ? '<button class="ghost" id="regenerateTaskBtn">重新生成本场</button>' : ""}
             </div>
           </details>
@@ -4614,7 +4644,7 @@
       const title = task ? "合并听写" : "多词库听写";
       const meta = libraries.length ? libraries.length + " 个词库 · 去重后 " + counts.total + " 词" : "请在学习计划中勾选词库";
       app.innerHTML = `<div class="grid session-grid">
-        ${sessionHeading(title, task, activeMode, meta)}
+        ${sessionHeading(title, task, activeMode, meta, preview.date)}
         <div class="span-12 session-warning">
           ${changedLibraries.length ? '<div class="notice">生成本场之后，' + changedLibraries.map(name => "“" + escapeHtml(name) + "”").join("、") + ' 的错词池或单词有变化，本场还是旧名单。<button class="secondary" id="refreshCombinedTaskBtn">按最新错词池更新本场</button><br><span class="small muted">已勾选的错词会保留；不更新也可以直接提交，新变化会算到下一场。</span></div>' : ""}
         </div>
@@ -4641,7 +4671,7 @@
       </div>`;
       bindStudyPlanEvents(activeMode);
       if (task) {
-        bindTaskDateInput(lib, task);
+        bindTaskDateInput(task);
         document.getElementById("exportTodayTaskBtn").onclick = () => exportDictationPaperXlsx(lib, task);
         document.getElementById("regenerateTaskBtn").onclick = () => regenerateTodayTaskFromSettings();
         const refreshButton = document.getElementById("refreshCombinedTaskBtn");
@@ -4651,7 +4681,7 @@
         bindPlayerEvents(lib, task);
         bindSubmitEvents();
       } else if (document.getElementById("startDictationBtn")) {
-        bindTaskDateInput(lib, null);
+        bindTaskDateInput(null);
         document.getElementById("startDictationBtn").onclick = startDictation;
       }
     }
@@ -4714,7 +4744,7 @@
       const learned = task ? "" : " · 已学 " + lib.words.filter(word => word.firstLearnDay != null).length + " / " + lib.words.length;
       const meta = escapeHtml(lib.libraryName) + " · Day " + dayNumber + learned;
       app.innerHTML = `<div class="grid session-grid">
-        ${sessionHeading("今日听写", task, activeMode, meta)}
+        ${sessionHeading("今日听写", task, activeMode, meta, preview?.date)}
         ${task ? renderTaskPanel(lib, task, activeMode) : renderNoTaskPanel(lib, preview)}
         ${renderStudyPlanSection(lib, activeMode)}
       </div>`;
@@ -4726,25 +4756,34 @@
       const regenerateButton = document.getElementById("regenerateTaskBtn");
       if (regenerateButton) regenerateButton.onclick = () => regenerateTodayTaskFromSettings();
 
-      bindTaskDateInput(lib, task);
+      bindTaskDateInput(task);
       const exportTodayButton = document.getElementById("exportTodayTaskBtn");
       if (exportTodayButton) exportTodayButton.onclick = () => exportDictationPaperXlsx(lib, task);
       bindPlayerEvents(lib, task);
       bindSubmitEvents();
     }
 
-    function bindTaskDateInput(lib, task) {
+    function bindTaskDateInput(task) {
       const input = document.getElementById("taskDateInput");
       if (!input) return;
-      input.onchange = () => {
-        if (!task) {
-          input.closest("details").querySelector("summary").textContent = input.value || todayDate();
+      const tomorrow = document.getElementById("nextTaskDateBtn");
+      function changeDate(date, focusId) {
+        if (task) {
+          const previous = task.date;
+          task.date = date;
+          if (!saveData()) task.date = previous;
+          input.value = task.date;
           return;
         }
-        task.date = input.value || todayDate();
-        lib.currentDraftTask = task;
-        saveData();
-      };
+        // 重新计算所选日期的复查数，保留打开状态以便连续逐日调整。
+        previewDateChoice = { key: previewDateKey(getStudyLibraries()), date };
+        renderTodayView();
+        const control = document.getElementById(focusId);
+        control.closest("details").open = true;
+        control.focus({ preventScroll: true });
+      }
+      input.onchange = () => changeDate(input.value || defaultTaskDate(getStudyLibraries()), input.id);
+      tomorrow.onclick = () => changeDate(nextCalendarDate(input.value), tomorrow.id);
     }
 
     function saveCurrentDictationIndex() {
@@ -4899,7 +4938,7 @@
       }
       if (!previewCounts.total) {
         const date = previewCounts.nextDate;
-        const hint = !date ? "可查看学习计划或追加新词。" : date > todayDate()
+        const hint = !date ? "可查看学习计划或追加新词。" : date > previewCounts.date
           ? "下次复查日期为 " + date + "。" : "已有到期词，请检查学习计划中的复查数量。";
         return '<section class="card span-12"><div class="empty">当前没有安排听写。' + hint + '</div></section>';
       }
@@ -7190,6 +7229,10 @@
     }
 
     window.addEventListener("beforeunload", () => saveData());
+    document.addEventListener("click", event => {
+      const panel = document.querySelector(".session-details[open]");
+      if (panel && !event.target.closest(".session-details")) panel.open = false;
+    });
     window.addEventListener("keydown", event => {
       if (isTypingTarget(event.target) || document.querySelector("dialog[open]")) return;
       if (event.key === "ArrowLeft") {
