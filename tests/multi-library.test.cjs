@@ -16,6 +16,8 @@ function app() {
   env.window = env;
   vm.runInContext(source, env);
   const api = vm.runInContext(`({
+    createRetryRound, startAutoPlay, stopAutoPlay, updateLibrarySettings,
+    sessionMetrics, listPage, listView, matchWord, accuracyText,
     makeWord, buildTodayTask, planCombinedTask, getStudyLibraries, getDictationLibrary, submitTodayResult,
     getTaskCategoryCounts, saveCombinedResult, saveData, loadData, getNextDayNumber,
     getSupplementReviewWords, getDueDelayedReviewWords, renderStudyPlanSection,
@@ -54,6 +56,151 @@ function app() {
   return { api, env, storage, library, setup };
 }
 const plain = value => JSON.parse(JSON.stringify(value));
+
+test('extra practice only repeats missed words and never touches the original task or storage', () => {
+  const {api, library, setup, storage} = app();
+  const [lib] = setup([library('A',['apple','pear'])]);
+  const task = api.buildTodayTask(lib);
+  const record = api.createDailyRecord(lib,task,['apple','pear']);
+  const before = JSON.stringify([api.getData(),[...storage]]);
+  const round = api.createRetryRound(api.getWrongWordsForRecord(lib,record));
+  assert.equal(round.current.entryText, 'apple');
+  round.grade(true);
+  round.grade(false);
+  assert.equal(round.current, undefined);
+  const next = api.createRetryRound(round.missed);
+  assert.equal(next.total, 1);
+  assert.equal(next.current.dictationNo, 2);
+  next.grade(true);
+  assert.equal(next.missed.length, 0);
+  assert.equal(JSON.stringify([api.getData(),[...storage]]),before);
+});
+
+function playbackFixture() {
+  const {api,env,library,setup} = app();
+  const [lib] = setup([library('A',['a very long phrase','pear'])]);
+  const draft = api.buildTodayTask(lib);
+  const timers = new Set(), speech = [], screens = [];
+  env.setTimeout = (fn,delay) => {
+    const handle = {fn,delay};
+    timers.add(handle);
+    return handle;
+  };
+  env.clearTimeout = timer => timers.delete(timer);
+  env.speechSynthesis = {cancel(){}, getVoices:()=>[], speak:u=>speech.push(u)};
+  env.SpeechSynthesisUtterance = class {constructor(text){this.text=text;}};
+  env.showMode = mode => screens.push(mode);
+  vm.runInContext('renderTodayView = showMode',env);
+  const tick = delay => {
+    assert.equal(timers.size,1);
+    const [timer] = timers;
+    assert.equal(timer.delay,delay);
+    timers.delete(timer);
+    timer.fn();
+  };
+  return {api,lib,draft,timers,speech,screens,tick};
+}
+
+test('autoplay waits until speech ends before repeats, writing time and the final transition', () => {
+  const {api,draft,timers,speech,screens,tick} = playbackFixture();
+  api.startAutoPlay(12,2);
+  assert.equal(speech.length,1);
+  assert.equal([...timers][0].delay,60000);
+  speech[0].onend();
+  tick(1800);
+  assert.equal(speech[1].text,'a very long phrase');
+  speech[1].onend();
+  assert.equal(draft.currentIndex,0);
+  tick(12000);
+  assert.equal(draft.currentIndex,1);
+  assert.equal(speech[2].text,'pear');
+  speech[2].onend();
+  tick(1800);
+  speech[3].onend();
+  assert.deepEqual(screens,['player']);
+  tick(12000);
+  assert.deepEqual(screens,['player','mark']);
+  assert.equal(timers.size,0);
+});
+
+test('late speech events, pause and timeout cannot advance the task', () => {
+  const {api,lib,draft,timers,speech,screens,tick} = playbackFixture();
+  api.startAutoPlay(60,10);
+  assert.equal(lib.settings.autoPlayRepeatTimes,10);
+  api.stopAutoPlay();
+  speech[0].onend();
+  speech[0].onerror();
+  assert.equal(timers.size,0);
+  assert.equal(api.queuedMessages().length,0);
+  api.startAutoPlay(1,1);
+  tick(60000);
+  speech[1].onend();
+  assert.equal(api.queuedMessages().length,1);
+  assert.equal(draft.currentIndex,0);
+  assert.equal(timers.size,0);
+  assert.deepEqual(screens,[]);
+});
+
+test('pause during the final writing interval removes the pending marking transition', () => {
+  const {api,draft,timers,speech,tick,screens} = playbackFixture();
+  api.startAutoPlay(3,1);
+  speech[0].onend();
+  tick(3000);
+  speech[1].onend();
+  const [last] = timers;
+  api.stopAutoPlay();
+  last.fn();
+  assert.equal(timers.size,0);
+  assert.deepEqual(screens,['player']);
+  assert.equal(draft.currentIndex,1);
+});
+
+test('failed playback settings save preserves previous settings and never queues a settings upload', () => {
+  const {api,env,setup,library} = app();
+  const [lib] = setup([library('A',['pear'],1,{speechRate:0.8})]);
+  const uploads = [];
+  env.cloudSync = {requestAutoUploadLocalData: reason => uploads.push(reason)};
+  env.localStorage.setItem = () => {throw new Error('quota');};
+  env.console = {error(){}};
+  assert.equal(api.updateLibrarySettings({speechRate:1.4}),false);
+  assert.equal(lib.settings.speechRate,0.8);
+  assert.deepEqual(uploads,[]);
+});
+
+test('search matches English, meaning or original number independently of sort order', () => {
+  const { api } = app();
+  const word = {word:'Turn Left', meaning:'向左转', index:0, originalNo:77};
+  assert.ok(api.matchWord(word, 'turn le'));
+  assert.ok(api.matchWord(word, '左转'));
+  assert.ok(api.matchWord(word, '77'));
+  assert.equal(api.matchWord(word, '1'), false);
+});
+
+test('pagination clamps after filtering and keeps transient views separate by library', () => {
+  const { api } = app();
+  const items = Array.from({length:101}, (_,i)=>i);
+  const state = api.listView('library','A');
+  state.page = 3;
+  assert.deepEqual(plain(api.listPage(items,state).rows),[100]);
+  assert.equal(api.listView('library','A').page,3);
+  assert.equal(api.listPage(items.slice(0,100),state).rows.length,50);
+  assert.equal(state.page,2);
+  assert.equal(api.listView('library','B').page,1);
+  assert.equal(api.listPage([],state).pager,'');
+});
+
+test('session metrics separate formal reviews from supplements, pending words and ambiguous history', () => {
+  const { api } = app();
+  const metrics = api.sessionMetrics({
+    taskWordIds:['a','a','b','c','d','e','f'], wrongWordIds:['b','b','c','d','e'],
+    delayedReviewWordIds:['a','b','c','d','e'], pendingWrongWordIds:['d'],
+    supplementReviewWordIds:['c'], newWordIds:['f'], sourceMap:{a:['review'],b:['review']}
+  });
+  assert.deepEqual(plain(metrics), {total:6, wrong:4, fresh:1, freshWrong:0, pending:1, pendingWrong:1,
+    formal:2, formalWrong:1, supplement:1, unknownReview:1});
+  assert.equal(api.accuracyText(metrics.formal,metrics.formalWrong),'50%');
+  assert.equal(api.accuracyText(0,0),'—');
+});
 
 test('three libraries: deduplicate English, namespace identical IDs, retain library meanings and independent Days', () => {
   const { api, library, setup } = app();
