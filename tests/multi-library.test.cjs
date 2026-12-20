@@ -82,6 +82,44 @@ test('a completed session today defaults to tomorrow for participating selection
   assert.equal(api.buildTodayTask(a).date,'2026-12-31');
 });
 
+test('tomorrow’s plan shows the playable total beside the categories and explains duplicates', () => {
+  const { api, env, library, setup } = app();
+  vm.runInContext('todayDate = () => "2026-12-20"', env);
+  const words = Array.from({length:31}, (_, i) => 'word' + i);
+  const [a,b] = setup([library('A', words.slice(0,19)), library('B', words.slice(17))]);
+  a.dailyRecords.push({date:'2026-12-20', dayNumber:1, taskWordIds:['previous'], source:'normal'});
+  const root = {};
+  const start = {};
+  env.document.getElementById = id => id === 'app' ? root : id === 'startDictationBtn' ? start : null;
+  api.renderCombinedTodayView();
+  assert.equal(start.onclick, api.startDictation);
+  assert.match(root.innerHTML, /<th>到期<\/th><th>补练<\/th><th>小计<\/th>/);
+  assert.match(root.innerHTML, /<td><b>19<\/b><\/td>[\s\S]*?<td><b>14<\/b><\/td>/);
+  assert.match(root.innerHTML, /2026-12-21/);
+  assert.match(root.innerHTML, /已合并 2 个重复项/);
+  assert.match(root.innerHTML, /合计 <strong>31<\/strong> 词[\s\S]*?新词 <b>31<\/b>/);
+  b.settings.dailyTargetWords = 0;
+  api.renderCombinedTodayView();
+  assert.match(root.innerHTML, /合计 <strong>19<\/strong> 词/);
+  assert.doesNotMatch(root.innerHTML, /个重复项/);
+});
+
+test('plan editor keeps per-library settings together and only offers combined order for multiple libraries', () => {
+  const { api, library, setup } = app();
+  const [a] = setup([library('A',['a']), library('B',['b'])]);
+  api.getData().studyLibraryIds = ['A'];
+  const html = api.renderStudyPlanSection(a, 'intro');
+  assert.match(html, /<label hidden>播放顺序/);
+  assert.match(html, /data-plan-setting="dailyTargetWords"[^>]+value="20"/);
+  assert.match(html, /class="plan-advanced" hidden/);
+  assert.equal((html.match(/data-plan-setting="reviewDelayDays"/g) || []).length, 1);
+  assert.match(html, /data-plan-setting="autoFillReviewWords" checked disabled/);
+  api.getData().studyLibraryIds.push('B');
+  const both = api.renderStudyPlanSection(a, 'intro');
+  assert.doesNotMatch(both, /<label hidden>播放顺序/);
+  assert.equal((both.match(/data-plan-setting="reviewDelayDays"/g) || []).length, 2);
+});
+
 test('preview and start use the selected date for formal reviews in single and combined sessions', () => {
   const { api, env, library, setup } = app();
   vm.runInContext('todayDate = () => "2026-01-16"', env);

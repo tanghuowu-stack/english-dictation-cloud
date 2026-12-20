@@ -1155,16 +1155,6 @@
 
     .manual-setup-grid label { min-width: 0; }
 
-    .settings-toggle-row {
-      display: flex;
-      align-items: center;
-      gap: 26px;
-      flex-wrap: wrap;
-      margin-top: 2px;
-    }
-
-    .settings-toggle-row .checkbox-row { margin: 0; }
-
     .library-manage-toolbar {
       display: grid;
       grid-template-columns: auto auto minmax(250px, 420px) auto auto auto;
@@ -1224,16 +1214,6 @@
 
     .player-actions,
     .answer-toggle-row { justify-content: center; }
-
-    .settings-plan-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      align-items: end;
-      margin-bottom: 8px;
-    }
-
-    .settings-plan-grid label { min-width: 0; font-size: 14px; }
 
     .wrong-book-heading {
       display: flex;
@@ -1396,7 +1376,6 @@
       .player-actions button { width: 100%; padding: 8px 6px; }
       .player-actions #playCurrentBtn { grid-column: 1 / -1; }
       .player-actions .auto-play-control { grid-column: 1 / -1; }
-      .settings-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .settings-rate-control { grid-column: span 12; width: 76%; min-width: 220px; }
       .tool-compact-section .section-body { margin-top: 8px; padding-top: 8px; }
       .tool-compact-section .tabs button { flex: 0 0 auto; }
@@ -1427,13 +1406,11 @@
         padding-bottom: 3px;
       }
       .wrong-count-chip { flex: 0 0 auto; }
-      .settings-toggle-row { gap: 12px 20px; }
     }
 
     @media (max-width: 520px) {
       .cloud-account-row label { grid-column: 1 / -1; }
       .manual-setup-grid { grid-template-columns: 1fr; }
-      .settings-toggle-row { display: grid; grid-template-columns: 1fr; }
       .library-manage-toolbar {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       }
@@ -1445,13 +1422,6 @@
       .library-import-heading { display: grid; gap: 3px; }
       .library-import-panel textarea { min-height: 220px; }
     }
-    .study-library-plan {
-      padding: 14px;
-      margin-bottom: 14px;
-      border: 1px solid var(--color-border);
-      border-radius: 10px;
-    }
-    .study-library-plan fieldset:disabled { opacity: .55; }
     .sync-indicator { position: relative; font-size: .78rem; font-weight: 500; color: var(--muted, #666); }
     .sync-indicator summary { cursor: pointer; white-space: nowrap; }
     .sync-indicator[data-problem="true"] { color: var(--danger, #a04137); font-weight: 650; }
@@ -1498,16 +1468,63 @@
     .session-plan { display: grid; gap: 10px; }
     .session-plan summary { color: var(--color-primary-dark); cursor: pointer; }
     .session-plan p { margin: 6px 0 0; font-size: 14px; }
-    .session-total { font-weight: 600; margin-bottom: 6px; }
-    .session-total strong { font-size: 27px; color: var(--color-primary-dark); }
+    .session-counts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; }
+    .session-total { font-weight: 600; white-space: nowrap; }
+    .session-total strong { font-size: 24px; color: var(--color-primary-dark); }
     .task-breakdown { justify-content: flex-start; gap: 5px 17px; font-size: 14px; color: #526666; }
     .task-breakdown b { color: var(--color-text-primary); margin-inline-start: 2px; font-variant-numeric: tabular-nums; }
     .session-meta { font-size: 13px; color: #526666; padding: 0 3px; }
     .session-meta > span:empty { display: none; }
-    .study-plan-section .section-toggle-info { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
-    .study-plan-section .section-toggle-title { font-size: 15px; }
-    .study-plan-section .section-toggle-desc { margin: 0; }
-    .study-library-plan fieldset:disabled { display: none; }
+    .plan-preview { display: flex; flex-direction: column; padding: 16px 22px; gap: 14px; background: white; box-shadow: none; }
+    .plan-overview { display: flex; flex-direction: column; gap: inherit; }
+    .plan-preview .session-heading { padding: 0; }
+    .plan-preview h2 { margin: 0; }
+    .plan-preview .session-counts { gap: 6px 24px; }
+    .plan-preview .session-total strong { font-size: 28px; }
+    .plan-preview .task-breakdown { gap: 7px 24px; }
+    .plan-preview .session-details summary { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+    .plan-preview .session-details summary::-webkit-details-marker { display: none; }
+    .plan-preview .session-details summary::after { content: "▾"; margin: 0; color: var(--color-primary-dark); }
+    .session-plan p.small, .study-plan-section p.small { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+    .plan-table { table-layout: fixed; font-variant-numeric: tabular-nums; }
+    .plan-table th, .plan-table td { position: static; padding: 10px 6px; text-align: center; }
+    .plan-table thead th { background: #f4f8f7; font-size: 13px; color: #516764; font-weight: 500; }
+    .plan-table th:first-child { width: 36%; text-align: left; padding-left: 12px; }
+    .plan-table tbody th { white-space: normal; overflow-wrap: anywhere; background: transparent; font-size: 14px; color: inherit; }
+    .plan-table small { display: block; margin-top: 2px; font-weight: 400; color: #586f6c; font-size: 12px; }
+    .compact-day { display: none; }
+    .schedule-table td:last-child { color: var(--color-primary-dark); }
+    .schedule-table .day-column { color: #526666; }
+    .session-plan details .plan-table { margin-top: 8px; }
+    .plan-actions, .plan-preferences, .plan-advanced td > div {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .plan-actions button { min-height: 40px; padding: 8px 18px; }
+    .plan-actions .section-toggle, .plan-preferences button { font-size: 14px; font-weight: 500; padding: 6px 10px; }
+    .study-plan-section button span { display: inline-block; }
+    .study-plan-section button[aria-expanded=true] span { transform: rotate(180deg); }
+    .study-plan-section [hidden] { display: none; }
+    .study-plan-section.is-open > .section-body { display: block; }
+    .plan-editor label, .plan-preferences label { display: flex; align-items: center; gap: 8px; }
+    .plan-editor td label { justify-content: center; min-height: 36px; }
+    .plan-editor td, .plan-editor tbody th { padding-block: 6px; }
+    .plan-editor input[type=checkbox] { width: 18px; height: 18px; min-height: 0; flex-shrink: 0; margin: 0; accent-color: var(--color-primary); cursor: pointer; }
+    .plan-editor input[type=number] { max-width: 76px; min-width: 0; min-height: 36px; text-align: center; font-size: 15px; border-radius: 6px; }
+    .plan-editor input:disabled { opacity: .55; background: #f5f7f7; cursor: default; }
+    .plan-advanced input[type=number] { width: 66px; flex-shrink: 0; }
+    .plan-advanced td { background: #f8faf9; padding-inline: 12px; }
+    .plan-advanced label, .plan-preferences label { font-size: 13px; white-space: nowrap; }
+    .plan-preferences { margin: 8px 0; }
+    .plan-preferences button { min-height: 36px; border: none; color: var(--color-primary-dark); }
+    .plan-preferences select { min-height: 36px; font-size: 14px; padding: 4px; }
+    .study-plan-total {
+      display: block; position: sticky; bottom: 0; z-index: 1; background: white;
+      margin-top: 10px; padding: 9px 0 max(9px, env(safe-area-inset-bottom));
+      border-top: 1px solid var(--color-border); color: var(--color-primary-dark);
+      font-weight: 600; text-align: right; font-variant-numeric: tabular-nums;
+    }
+    .study-plan-total:empty { display: none; }
+    .study-plan-section input, .study-plan-section select { scroll-margin-bottom: 64px; }
     .player-card { padding: 16px 20px; }
     .player-card .player { display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: left;
       min-height: 0; background: transparent; padding: 0; border: none; }
@@ -1588,8 +1605,31 @@
       .session-heading:has(.session-details[open] #regenerateTaskBtn) { margin-bottom: 130px; }
       .session-options-panel { right: 0; }
       .session-heading h2 { font-size: 18px; }
+      .plan-preview { padding: 12px; gap: 12px; }
+      .plan-preview .session-counts { gap: 4px 14px; }
+      .plan-preview .task-breakdown { gap: 4px 10px; }
+      .plan-preview .session-total strong { font-size: 24px; }
+      .plan-preview .session-heading > div:first-child { flex: 1; }
+      .plan-preview .session-options-panel { max-width: 100%; }
+      .plan-table th, .plan-table td { padding: 8px 2px; font-size: 13px; }
+      .plan-table th:first-child { width: 35%; padding-left: 4px; }
+      .plan-table tbody th { font-size: 13px; }
+      .plan-table thead th { font-size: 12px; }
+      .day-column { display: none; }
+      .compact-day { display: block; font-weight: 400; font-size: 12px; color: #526666; }
+      .plan-editor input[type=number] { font-size: 16px; padding: 4px 1px; min-height: 40px; appearance: textfield; }
+      .plan-editor input[type=number]::-webkit-inner-spin-button { appearance: none; }
+      .plan-editor label { gap: 5px; font-size: 13px; min-height: 40px; }
+      .plan-advanced td > div { display: grid; gap: 4px; padding: 0 5px; }
+      .plan-advanced td label { justify-content: space-between; }
+      .plan-advanced td label:last-child { justify-content: start; }
+      .plan-actions button { min-height: 44px; }
+      .plan-preferences label { gap: 4px; }
+      .plan-preferences button { padding-inline: 4px; }
+      .plan-preferences select { font-size: 13px; }
+      .plan-preferences { gap: 4px; }
+      .plan-editor th:first-child { width: 39%; }
       .task-breakdown { gap: 4px 12px; font-size: 13px; }
-      .session-plan #buildTaskBtn, .session-plan #startDictationBtn { width: 100%; }
       .player-card { padding: 12px; }
       .player-card .progress-big { font-size: 23px; }
       .player .player-actions { gap: 6px; margin-top: 4px; }
@@ -1607,7 +1647,6 @@
       .result-sheet .table-wrap table { width: 100%; table-layout: fixed; }
       .result-sheet .table-wrap :is(th,td) { font-size: 13px; padding: 6px 3px; overflow-wrap: anywhere; white-space: normal; min-width: 0; }
       .result-sheet th:first-child, .result-sheet th:last-child { width: 34px; }
-      .study-plan-section .section-toggle-desc { display: none; }
     }
     /* 词库、错词本和统计共用紧凑列表 */
     .browse-view { max-width: 1020px; margin-inline: auto; }
@@ -4564,7 +4603,7 @@
     function sessionHeading(title, task, mode, meta, previewDate) {
       const date = escapeHtml(task?.date || previewDate || todayDate());
       return `<div class="session-heading span-12">
-        <div><h2>${title}</h2><div class="small muted">${meta}</div></div>
+        <div><h2>${title}</h2>${meta ? `<div class="small muted">${meta}</div>` : ""}</div>
         <div class="session-options">
           ${mode === "mark" ? '<button id="backToPlayerBtn" class="ghost">返回播放</button>' : ""}
           ${task ? '<button class="ghost" id="exportTodayTaskBtn">导出听写纸</button>' : ""}
@@ -4586,6 +4625,65 @@
         <span>新词 <b>${counts.new}</b></span><span>纠错 <b>${counts.wrong}</b></span>
         <span>到期 <b>${counts.review - supplement}</b></span><span>补练 <b>${supplement}</b></span>
       </div>`;
+    }
+
+    function planCounts(counts, supplement) {
+      return `<div class="session-counts">
+        <span class="session-total">合计 <strong>${counts.total}</strong> 词</span>
+        ${taskBreakdown(counts, supplement)}
+      </div>`;
+    }
+
+    function renderScheduleTable(parts) {
+      if (!parts.length) return '<p class="small muted">请在下方勾选本次听写的词库。</p>';
+      return `<table class="plan-table schedule-table" aria-label="各词库安排">
+        <thead><tr><th>词库</th><th class="day-column">进度</th><th>新词</th><th>纠错</th><th>到期</th><th>补练</th><th>小计</th></tr></thead>
+        <tbody>${parts.map(({libraryId, libraryName, task}) => {
+          const c = getTaskCategoryCounts(task);
+          const extra = task.supplementReviewWordIds?.length || 0;
+          const notes = [];
+          if (data.libraries.find(item => item.libraryId === libraryId)?.settings.pauseNewWords) notes.push("已暂停新词");
+          if (task.postponedReviewWordIds?.length) notes.push(task.postponedReviewWordIds.length + " 个到期词顺延");
+          if (!c.total) notes.push("本次不推进进度");
+          return `<tr>
+            <th scope="row">${escapeHtml(libraryName)}<span class="compact-day">D${escapeHtml(task.dayNumber)}</span>
+              ${notes.length ? '<small>' + notes.join(" · ") + '</small>' : ""}</th>
+            <td class="day-column">D${escapeHtml(task.dayNumber)}</td>
+            <td>${c.new}</td><td>${c.wrong}</td><td>${c.review - extra}</td><td>${extra}</td><td><b>${c.total}</b></td>
+          </tr>`;
+        }).join("")}</tbody></table>`;
+    }
+
+    function combinedPlanDetails(task, total) {
+      const duplicates = task.parts.reduce((sum, part) => sum + part.task.taskWordIds.length, 0) - total;
+      return renderScheduleTable(task.parts)
+        + (duplicates > 0 ? `<p class="small muted">已合并 ${duplicates} 个重复项，同一单词只听写一次。</p>` : "")
+        + (total > DAILY_MAX_WORDS ? '<div class="notice">' + escapeHtml(combinedOverflowMessage(task)) + '</div>' : "");
+    }
+
+    function combinedSupplement(task) {
+      return task.supplementReviewWordIds.filter(id =>
+        !task.pendingWrongWordIds.includes(id) && !task.sourceMap[id]?.includes("review")).length;
+    }
+
+    function planOverview(preview, lib) {
+      if (preview.parts) {
+        const counts = getTaskCategoryCounts(preview);
+        return planCounts(counts, combinedSupplement(preview)) + combinedPlanDetails(preview, counts.total);
+      }
+      return planCounts(preview, preview.supplement) + singlePlanDetails(lib, preview);
+    }
+
+    function renderPlanPreview(preview, meta = "") {
+      const lib = getCurrentLibrary();
+      const id = preview.parts ? "startDictationBtn" : "buildTaskBtn";
+      const total = preview.taskWordIds?.length ?? preview.total;
+      const start = `<button id="${id}" ${!total || total > DAILY_MAX_WORDS ? "disabled" : ""}>开始听写</button>`;
+      return `<section class="card span-12 session-plan plan-preview">
+        ${sessionHeading("听写安排", null, "intro", meta, preview.date)}
+        <div class="plan-overview">${planOverview(preview, lib)}</div>
+        ${renderStudyPlanSection(lib, "intro", start)}
+      </section>`;
     }
 
     function renderCombinedTodayView(mode = null) {
@@ -4625,65 +4723,45 @@
         return;
       }
       const task = data.combinedDraftTask;
-      const libraries = task
-        ? task.parts.map(part => data.libraries.find(lib => lib.libraryId === part.libraryId)).filter(Boolean)
-        : getStudyLibraries();
-      const preview = task || getCombinedPreview(libraries);
-      const counts = getTaskCategoryCounts(preview);
-      const overflow = counts.total > DAILY_MAX_WORDS;
-      const activeMode = mode || task?.mode || "intro";
-      if (task) {
-        task.mode = activeMode;
-        dictationIndex = Math.min(task.currentIndex || 0, Math.max(0, task.taskWordIds.length - 1));
-        saveData();
+      if (!task) {
+        const preview = getCombinedPreview(getStudyLibraries());
+        app.innerHTML = `<div class="grid session-grid">${renderPlanPreview(preview)}</div>`;
+        bindStudyPlanEvents("intro", {date: preview.date, total: preview.taskWordIds.length});
+        bindTaskDateInput(null);
+        document.getElementById("startDictationBtn").onclick = startDictation;
+        return;
       }
+      const libraries = task.parts.map(part => data.libraries.find(lib => lib.libraryId === part.libraryId)).filter(Boolean);
+      const counts = getTaskCategoryCounts(task);
+      const activeMode = mode || task.mode || "player";
+      task.mode = activeMode;
+      dictationIndex = Math.min(task.currentIndex || 0, Math.max(0, task.taskWordIds.length - 1));
+      saveData();
       const lib = getDictationLibrary();
-      const changedLibraries = task ? getChangedCombinedLibraries(task) : [];
-      const supplement = preview.supplementReviewWordIds.filter(id =>
-        !preview.pendingWrongWordIds.includes(id) && !preview.sourceMap[id]?.includes("review")).length;
-      const title = task ? "合并听写" : "多词库听写";
-      const meta = libraries.length ? libraries.length + " 个词库 · 去重后 " + counts.total + " 词" : "请在学习计划中勾选词库";
+      const changedLibraries = getChangedCombinedLibraries(task);
       app.innerHTML = `<div class="grid session-grid">
-        ${sessionHeading(title, task, activeMode, meta, preview.date)}
+        ${sessionHeading("合并听写", task, activeMode, libraries.length + " 个词库")}
         <div class="span-12 session-warning">
           ${changedLibraries.length ? '<div class="notice">生成本场之后，' + changedLibraries.map(name => "“" + escapeHtml(name) + "”").join("、") + ' 的错词池或单词有变化，本场还是旧名单。<button class="secondary" id="refreshCombinedTaskBtn">按最新错词池更新本场</button><br><span class="small muted">已勾选的错词会保留；不更新也可以直接提交，新变化会算到下一场。</span></div>' : ""}
         </div>
-        ${task ? (activeMode === "mark" ? renderMarkWrongPanel(lib, task) : renderPlayerPanel(lib, task)) : ""}
+        ${activeMode === "mark" ? renderMarkWrongPanel(lib, task) : renderPlayerPanel(lib, task)}
         <section class="card span-12 session-plan">
-          <div class="row between">
-            ${taskBreakdown(counts, supplement)}
-            ${!task ? `<button id="startDictationBtn" ${overflow || !counts.total ? "disabled" : ""}>开始合并听写</button>` : ""}
-          </div>
-          ${overflow ? '<div class="notice">' + escapeHtml(combinedOverflowMessage(preview)) + '</div>' : ""}
-          <details ${task ? "" : "open"}><summary>各词库安排</summary>
-          ${preview.parts.map(part => {
-            const c = getTaskCategoryCounts(part.task);
-            const partLib = data.libraries.find(item => item.libraryId === part.libraryId);
-            const hints = [];
-            if (partLib?.settings?.pauseNewWords) hints.push("已暂停新词");
-            if ((part.task.postponedReviewWordIds || []).length) hints.push("另有 " + part.task.postponedReviewWordIds.length + " 个到期复查超过当天复查数，顺延到后续");
-            return `<p><strong>${escapeHtml(part.libraryName)}</strong> · Day ${part.task.dayNumber}：新词 ${c.new} · 错词池 ${c.wrong} · 复查 ${c.review}（自动补充 ${(part.task.supplementReviewWordIds || []).length}） · 共 ${c.total} 个${c.total ? "" : "，本次不推进 Day"}${hints.length ? '<br><span class="small muted">' + escapeHtml(hints.join("；")) + "</span>" : ""}</p>`;
-          }).join("")}
-          </details>
+          ${planCounts(counts, combinedSupplement(task))}
+          <details><summary>各词库安排</summary>${combinedPlanDetails(task, counts.total)}</details>
         </section>
-        ${task && activeMode !== "mark" && task.parts.length > 1 ? '<p class="small muted span-12">合并听写的语速、声音和显示答案设置沿用“' + escapeHtml(task.parts[0].libraryName) + '”的设置，在这里修改也会保存到“' + escapeHtml(task.parts[0].libraryName) + '”。</p>' : ""}
+        ${activeMode !== "mark" && task.parts.length > 1 ? '<p class="small muted span-12">合并听写的语速、声音和显示答案设置沿用“' + escapeHtml(task.parts[0].libraryName) + '”的设置，在这里修改也会保存到“' + escapeHtml(task.parts[0].libraryName) + '”。</p>' : ""}
         ${renderStudyPlanSection(getCurrentLibrary(), activeMode)}
       </div>`;
       bindStudyPlanEvents(activeMode);
-      if (task) {
-        bindTaskDateInput(task);
-        document.getElementById("exportTodayTaskBtn").onclick = () => exportDictationPaperXlsx(lib, task);
-        document.getElementById("regenerateTaskBtn").onclick = () => regenerateTodayTaskFromSettings();
-        const refreshButton = document.getElementById("refreshCombinedTaskBtn");
-        if (refreshButton) refreshButton.onclick = () => applyCombinedRefresh();
-        const backButton = document.getElementById("backToPlayerBtn");
-        if (backButton) backButton.onclick = () => renderTodayView("player");
-        bindPlayerEvents(lib, task);
-        bindSubmitEvents();
-      } else if (document.getElementById("startDictationBtn")) {
-        bindTaskDateInput(null);
-        document.getElementById("startDictationBtn").onclick = startDictation;
-      }
+      bindTaskDateInput(task);
+      document.getElementById("exportTodayTaskBtn").onclick = () => exportDictationPaperXlsx(lib, task);
+      document.getElementById("regenerateTaskBtn").onclick = () => regenerateTodayTaskFromSettings();
+      const refreshButton = document.getElementById("refreshCombinedTaskBtn");
+      if (refreshButton) refreshButton.onclick = () => applyCombinedRefresh();
+      const backButton = document.getElementById("backToPlayerBtn");
+      if (backButton) backButton.onclick = () => renderTodayView("player");
+      bindPlayerEvents(lib, task);
+      bindSubmitEvents();
     }
 
     let renderedStudyDate = null;
@@ -4744,11 +4822,10 @@
       const learned = task ? "" : " · 已学 " + lib.words.filter(word => word.firstLearnDay != null).length + " / " + lib.words.length;
       const meta = escapeHtml(lib.libraryName) + " · Day " + dayNumber + learned;
       app.innerHTML = `<div class="grid session-grid">
-        ${sessionHeading("今日听写", task, activeMode, meta, preview?.date)}
-        ${task ? renderTaskPanel(lib, task, activeMode) : renderNoTaskPanel(lib, preview)}
-        ${renderStudyPlanSection(lib, activeMode)}
+        ${task ? sessionHeading("今日听写", task, activeMode, meta) + renderTaskPanel(lib, task, activeMode)
+          + renderStudyPlanSection(lib, activeMode) : renderPlanPreview(preview, meta)}
       </div>`;
-      bindStudyPlanEvents(activeMode);
+      bindStudyPlanEvents(activeMode, preview);
       const buildButton = document.getElementById("buildTaskBtn");
       if (buildButton) buildButton.onclick = startDictation;
       const backButton = document.getElementById("backToPlayerBtn");
@@ -4806,69 +4883,60 @@
       return activeMode === "intro" && !getStudyLibraries().length;
     }
 
-    function isDictationStarted(task, activeMode) {
-      if (!task) return false;
-      return Number(task.currentIndex || 0) > 0 || activeMode === "mark";
-    }
+    let planAdvancedOpen = false;
 
-    function renderStudyPlanSection(lib, activeMode) {
+    function renderStudyPlanSection(lib, activeMode, start = "") {
       const selected = new Set(getStudyLibraries().map(item => item.libraryId));
-      return `<section class="card span-12 collapsible-section study-plan-section${isStudyPlanOpen(activeMode) ? " is-open" : ""}">
-        <button class="section-toggle" type="button"><div class="section-toggle-info">
-          <span class="section-toggle-title">学习计划</span>
-          <span class="section-toggle-desc">勾选词库，分别设置数量，合并听写</span>
-        </div><span class="section-toggle-arrow">▾</span></button>
-        <div class="section-body">
-          ${data.libraries.map(item => `<div data-study-library="${escapeHtml(item.libraryId)}" class="study-library-plan">
-            <label class="checkbox-row"><input type="checkbox" data-study-select="${escapeHtml(item.libraryId)}" ${selected.has(item.libraryId) ? "checked" : ""}>
-              <strong>${escapeHtml(item.libraryName)}</strong> · Day ${getNextDayNumber(item)}${item.currentDraftTask ? " · 有未完成任务" : ""}</label>
-            <fieldset ${selected.has(item.libraryId) ? "" : "disabled"} style="border:0;padding:0;margin:12px 0">
-              ${renderSingleStudyPlanSection(item, activeMode)}
-            </fieldset>
-          </div>`).join("")}
-          <label>多词库播放顺序 <select id="studyPlayOrder"><option value="ordered" ${data.studyPlayOrder !== "random" ? "selected" : ""}>按词库顺序</option><option value="random" ${data.studyPlayOrder === "random" ? "selected" : ""}>全部随机混排</option></select></label>
-          <div class="small muted">各词库独立推进学习 Day。跨库相同英文只听写一次，对错分别计入本场出题的词库；整场最多 60 个，超过时请先调整数量。</div>
-        </div></section>`;
+      const open = isStudyPlanOpen(activeMode);
+      const canPreview = activeMode === "intro" || activeMode === "summary";
+      return `<section class="${start ? "" : "card span-12 "}study-plan-section${open ? " is-open" : ""}">
+        <div class="plan-actions">
+          <button class="section-toggle ghost" type="button" aria-expanded="${open}" aria-controls="studyPlanFields">
+            ${activeMode === "summary" ? "下次听写计划" : "调整计划"} <span aria-hidden="true">▾</span>
+          </button>
+          ${start}
+        </div>
+        <div class="section-body" id="studyPlanFields">
+          <table class="plan-table plan-editor" aria-label="学习计划">
+            <thead><tr><th>参与词库</th><th>新词数</th><th>复查数</th><th>自动补练</th></tr></thead>
+            ${data.libraries.map(item => renderPlanRow(item, selected.has(item.libraryId))).join("")}
+          </table>
+          <div class="plan-preferences">
+            <button class="ghost" type="button" id="planAdvancedBtn" aria-expanded="${planAdvancedOpen}">高级设置 <span aria-hidden="true">▾</span></button>
+            <label ${selected.size > 1 ? "" : "hidden"}>播放顺序
+              <select id="studyPlayOrder"><option value="ordered" ${data.studyPlayOrder !== "random" ? "selected" : ""}>按词库顺序</option><option value="random" ${data.studyPlayOrder === "random" ? "selected" : ""}>全部随机混排</option></select>
+            </label>
+          </div>
+          <p class="small muted">复查数含到期词和自动补练，纠错另计。每场最多 ${DAILY_MAX_WORDS} 词。</p>
+          ${canPreview ? '<output class="study-plan-total"></output>' : '<p class="small muted">更改计划需重新生成本场，确认后会清空播放进度和错词勾选。</p>'}
+        </div>
+      </section>`;
     }
 
-    function renderSingleStudyPlanSection(lib, activeMode) {
-      if (!lib || !lib.words.length) return "";
+    function renderPlanRow(lib, enabled) {
       const s = lib.settings;
-      const started = isDictationStarted(lib.currentDraftTask, activeMode);
-      return `
-        <div>
-            <div class="settings-plan-grid">
-              <label>当天新词数
-                <input data-plan-setting="dailyTargetWords" type="number" min="0" max="100" step="5" value="${escapeHtml(s.dailyTargetWords ?? 30)}">
-              </label>
-              <label>当天错词复查数（目标）
-                <input data-plan-setting="dailyReviewWords" type="number" min="0" max="100" step="5" value="${escapeHtml(s.dailyReviewWords ?? 30)}">
-              </label>
-              <label>延迟复查天数
-                <input data-plan-setting="reviewDelayDays" type="number" min="1" max="365" step="1" value="${escapeHtml(s.reviewDelayDays)}">
-              </label>
-              <label>错词移出错词池次数
-                <input data-plan-setting="correctTimesToExitWrongPool" type="number" min="1" max="10" step="1" value="${escapeHtml(s.correctTimesToExitWrongPool)}">
-              </label>
-            </div>
-            <div class="settings-toggle-row">
-              <label class="checkbox-row">
-                <input data-plan-setting="pauseNewWords" type="checkbox" ${s.pauseNewWords ? "checked" : ""}>
-                暂停新词
-              </label>
-              <label class="checkbox-row">
-                <input data-plan-setting="autoFillReviewWords" type="checkbox" ${s.autoFillReviewWords ? "checked" : ""}>
-                到期复查不足时，自动补充历史错词
-              </label>
-            </div>
-            <div class="small muted" style="margin-top:8px">
-              优先安排错词和到期复查，再安排新词。自动补练只使用剩余名额。复查按自然日计算，旧记录缺少日期时沿用学习 Day。
-            </div>
-            <div class="notice small">${started
-              ? "今日任务已经开始答题，修改后会先询问是否按新计划重新生成。"
-              : "修改后立即生效，用于下一次生成的听写任务。"}</div>
-        </div>
-      `;
+      const name = escapeHtml(lib.libraryName);
+      const id = escapeHtml(lib.libraryId);
+      const disabled = enabled && lib.words.length ? "" : "disabled";
+      const number = (key, label, min, max, fallback) => `<input type="number" inputmode="numeric" data-plan-setting="${key}"
+        aria-label="${name} ${label}" min="${min}" max="${max}" step="1" value="${escapeHtml(s[key] ?? fallback)}" ${disabled}>`;
+      return `<tbody data-study-library="${id}">
+        <tr>
+          <th scope="row"><label><input type="checkbox" data-study-select="${id}" ${enabled ? "checked" : ""}>
+            <span>${name}${lib.currentDraftTask ? "<small>有未完成任务</small>" : ""}${s.pauseNewWords ? "<small>已暂停新词</small>" : ""}</span></label></th>
+          ${lib.words.length ? `<td>${number("dailyTargetWords", "新词数", 0, 100, 30)}</td>
+            <td>${number("dailyReviewWords", "复查数", 0, 100, 30)}</td>
+            <td><label><input type="checkbox" aria-label="${name} 自动补练" data-plan-setting="autoFillReviewWords" ${s.autoFillReviewWords ? "checked" : ""} ${disabled}></label></td>`
+            : '<td colspan="3" class="muted">尚未导入单词</td>'}
+        </tr>
+        ${enabled && lib.words.length ? `<tr class="plan-advanced" ${planAdvancedOpen ? "" : "hidden"}><td colspan="4">
+          <div>
+            <label>复查间隔（天）${number("reviewDelayDays", "复查间隔（天）", 1, 365, 15)}</label>
+            <label>连续答对几次移出错词池${number("correctTimesToExitWrongPool", "连续答对几次移出错词池", 1, 10, 1)}</label>
+            <label><input data-plan-setting="pauseNewWords" type="checkbox" aria-label="${name} 暂停新词" ${s.pauseNewWords ? "checked" : ""}>暂停新词</label>
+          </div>
+        </td></tr>` : ""}
+      </tbody>`;
     }
 
     function collectStudyPlanUpdates(root = document) {
@@ -4884,11 +4952,13 @@
       if ("dailyReviewWords" in updates) {
         updates.dailyReviewWords = clampNumber(updates.dailyReviewWords, 0, 100, 30);
       }
+      if ("reviewDelayDays" in updates) updates.reviewDelayDays = clampNumber(updates.reviewDelayDays, 1, 365, 15);
+      if ("correctTimesToExitWrongPool" in updates) updates.correctTimesToExitWrongPool = clampNumber(updates.correctTimesToExitWrongPool, 1, 10, 1);
       updates.countMode = "split-new-review";
       return updates;
     }
 
-    async function handleStudyPlanChange(activeMode) {
+    async function handleStudyPlanChange(activeMode, editedInput) {
       const section = document.querySelector(".study-plan-section");
       const selectedIds = Array.from(section.querySelectorAll("[data-study-select]:checked")).map(input => input.dataset.studySelect);
       const affected = new Set([...selectedIds, ...getStudyLibraries().map(lib => lib.libraryId)]);
@@ -4913,47 +4983,83 @@
       dictationIndex = 0;
       saveData();
       window.cloudSync?.requestAutoUploadLocalData?.("settings-changed");
+      // 数量框失焦时保留下一次点击的目标，避免吞掉“开始听写”或其它输入框的点击。
+      if (activeMode === "intro" && !hasDraft && editedInput?.type === "number") {
+        const lib = data.libraries.find(item => item.libraryId === editedInput.closest("tbody").dataset.studyLibrary);
+        editedInput.value = lib.settings[editedInput.dataset.planSetting];
+        return;
+      }
       renderApp();
     }
 
-    function bindStudyPlanEvents(activeMode) {
+    function bindStudyPlanEvents(activeMode, preview) {
       const section = document.querySelector(".study-plan-section");
       if (!section) return;
+      // 预览页复用本场计数。结果页只在展开计划时计算下一场。
+      function showPlanTotal() {
+        const output = section.querySelector(".study-plan-total");
+        if (!output || !section.classList.contains("is-open")) return;
+        if (!preview && activeMode === "summary") {
+          const libs = getStudyLibraries();
+          if (libs.length === 1) preview = getTodayTaskPreviewCounts(libs[0]);
+          else {
+            const next = getCombinedPreview(libs);
+            preview = {date: next.date, total: next.taskWordIds.length};
+          }
+        }
+        if (preview) output.textContent = preview.date + " · 合计 " + preview.total + " 词";
+      }
+      showPlanTotal();
       const toggle = section.querySelector(".section-toggle");
       if (toggle) {
         toggle.onclick = () => {
           section.classList.toggle("is-open");
           studyPlanOpen = section.classList.contains("is-open");
+          toggle.setAttribute("aria-expanded", String(studyPlanOpen));
+          showPlanTotal();
         };
       }
-      // 用 change 而不是 input：数字框在输入过程中不会被整页重绘打断，失焦/回车才提交
+      const advanced = section.querySelector("#planAdvancedBtn");
+      advanced.onclick = () => {
+        planAdvancedOpen = !planAdvancedOpen;
+        advanced.setAttribute("aria-expanded", String(planAdvancedOpen));
+        section.querySelectorAll(".plan-advanced").forEach(row => { row.hidden = !planAdvancedOpen; });
+      };
+      // 只用临时设置预览数量，失焦时再保存。已有草稿时仍先确认是否重建。
+      function previewNumber(input) {
+        const libs = getStudyLibraries();
+        if (libs.some(lib => lib.currentDraftTask)) return;
+        const row = input.closest("[data-study-library]");
+        const pending = libs.map(lib => lib.libraryId === row.dataset.studyLibrary
+          ? {...lib, settings: {...lib.settings, ...collectStudyPlanUpdates(row)}} : lib);
+        const next = pending.length === 1 ? getTodayTaskPreviewCounts(pending[0]) : getCombinedPreview(pending);
+        const total = next.taskWordIds?.length ?? next.total;
+        preview = {date: next.date, total};
+        section.closest(".plan-preview").querySelector(".plan-overview").innerHTML = planOverview(next, pending[0]);
+        section.querySelector("#buildTaskBtn, #startDictationBtn").disabled = !total || total > DAILY_MAX_WORDS;
+        showPlanTotal();
+      }
       section.querySelectorAll("[data-plan-setting], [data-study-select], #studyPlayOrder").forEach(input => {
-        input.onchange = () => handleStudyPlanChange(activeMode);
+        if (activeMode === "intro" && input.type === "number") {
+          input.oninput = () => previewNumber(input);
+          input.onkeydown = event => { if (event.key === "Enter") input.blur(); };
+        }
+        input.onchange = () => handleStudyPlanChange(activeMode, input);
       });
     }
 
-    function renderNoTaskPanel(lib, previewCounts = getTodayTaskPreviewCounts(lib)) {
-      if (!lib.words.length) {
-        return '<section class="card span-12"><div class="empty">当前词库还没有单词。请先到词库导入。</div></section>';
-      }
-      if (!previewCounts.total) {
-        const date = previewCounts.nextDate;
-        const hint = !date ? "可查看学习计划或追加新词。" : date > previewCounts.date
-          ? "下次复查日期为 " + date + "。" : "已有到期词，请检查学习计划中的复查数量。";
-        return '<section class="card span-12"><div class="empty">当前没有安排听写。' + hint + '</div></section>';
-      }
+    function singlePlanDetails(lib, counts) {
       const tips = [];
-      if (previewCounts.deferredWrongCount) tips.push("另有 " + previewCounts.deferredWrongCount + " 个错词将在下一场优先安排");
-      if (previewCounts.postponedReview) tips.push(previewCounts.postponedReview + " 个到期词顺延");
+      if (!lib.words.length) tips.push("当前词库还没有单词，请先到词库导入。");
+      else if (!counts.total) {
+        const date = counts.nextDate;
+        tips.push(!date ? "当前没有安排听写，可调整计划或追加新词。" : date > counts.date
+          ? "下次复查日期为 " + date + "。" : "已有到期词，请检查复查数量。");
+      }
+      if (counts.deferredWrongCount) tips.push("另有 " + counts.deferredWrongCount + " 个错词将在下一场优先安排");
+      if (counts.postponedReview) tips.push(counts.postponedReview + " 个到期词顺延");
       if (lib.settings.pauseNewWords) tips.push("已暂停新词");
-      return `<section class="card span-12 session-plan">
-        <div class="row between">
-          <div><div class="session-total">本场 <strong>${previewCounts.total}</strong> 词</div>
-          ${taskBreakdown(previewCounts, previewCounts.supplement)}</div>
-          <button id="buildTaskBtn">开始听写</button>
-        </div>
-        ${tips.length ? '<div class="small muted">' + tips.join(" · ") + '</div>' : ""}
-      </section>`;
+      return tips.length ? '<p class="small muted">' + tips.join(" · ") + '</p>' : "";
     }
 
     function getTaskCategoryCounts(task) {
